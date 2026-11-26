@@ -1,0 +1,20 @@
+# Render Deployment Configuration
+# This file is used by Render.com for deployment
+
+services:
+  - type: web
+    name: expensemate-api
+    env: node
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRE
+        value: 30d
+      - key: PORT
+        value: 10000
