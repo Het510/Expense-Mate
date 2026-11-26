@@ -1,0 +1,432 @@
+import React, { useState, useCallback } from 'react';
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  TextInput, Alert, RefreshControl, ActivityIndicator, Modal,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialIcons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { budgetService } from '../../services/apiService';
+import { COLORS, FONTS, SIZES, SHADOWS, CURRENCY, MONTHS } from '../../utils/theme';
+
+const BudgetScreen = () => {
+  const [budgets, setBudgets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [editingBudget, setEditingBudget] = useState(null);
+  const [form, setForm] = useState({
+    month: String(new Date().getMonth() + 1),
+    year: String(new Date().getFullYear()),
+    totalBudget: '',
+    notes: '',
+  });
+  const [formErrors, setFormErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const now = new Date();
+
+  const fetchBudgets = async () => {
+    try {
+      const data = await budgetService.getAll();
+      setBudgets(data.budgets || []);
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Failed to load budgets.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useFocusEffect(useCallback(() => { fetchBudgets(); }, []));
+
+  const openAddModal = () => {
+    setEditingBudget(null);
+    setForm({
+      month: String(now.getMonth() + 1),
+      year: String(now.getFullYear()),
+      totalBudget: '',
+      notes: '',
+    });
+    setFormErrors({});
+    setShowModal(true);
+  };
+
+  const openEditModal = (budget) => {
+    setEditingBudget(budget);
+    setForm({
+      month: String(budget.month),
+      year: String(budget.year),
+      totalBudget: String(budget.totalBudget),
+      notes: budget.notes || '',
+    });
+    setFormErrors({});
+    setShowModal(true);
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.month || isNaN(parseInt(form.month)) || parseInt(form.month) < 1 || parseInt(form.month) > 12)
+      errors.month = 'Enter a valid month (1-12)';
+    if (!form.year || isNaN(parseInt(form.year)) || parseInt(form.year) < 2020)
+      errors.year = 'Enter a valid year';
+    if (!form.totalBudget || isNaN(parseFloat(form.totalBudget)) || parseFloat(form.totalBudget) < 0)
+      errors.totalBudget = 'Enter a valid budget amount';
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSave = async () => {
+    if (!validate()) return;
+    setSaving(true);
+    try {
+      if (editingBudget) {
+        await budgetService.update(editingBudget._id, {
+          totalBudget: parseFloat(form.totalBudget),
+          notes: form.notes,
+          categoryBudgets: editingBudget.categoryBudgets || [],
+        });
+        Alert.alert('Success ✅', 'Budget updated!');
+      } else {
+        await budgetService.create({
+          month: parseInt(form.month),
+          year: parseInt(form.year),
+          totalBudget: parseFloat(form.totalBudget),
+          notes: form.notes,
+        });
+        Alert.alert('Success 🎉', 'Budget created!');
+      }
+      setShowModal(false);
+      fetchBudgets();
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Failed to save budget.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = (budget) => {
+    Alert.alert('Delete Budget', `Delete budget for ${MONTHS[budget.month - 1]} ${budget.year}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await budgetService.delete(budget._id);
+            setBudgets((prev) => prev.filter((b) => b._id !== budget._id));
+          } catch (err) {
+            Alert.alert('Error', 'Failed to delete budget.');
+          }
+        },
+      },
+    ]);
+  };
+
+  const BudgetCard = ({ budget }) => {
+    const percentage = Math.min(budget.percentage || 0, 100);
+    const isExceeded = budget.isExceeded;
+    const statusColor = isExceeded ? COLORS.expense : percentage > 80 ? COLORS.warning : COLORS.income;
+    const monthName = MONTHS[budget.month - 1];
+
+    return (
+      <View style={[styles.budgetCard, isExceeded && styles.budgetCardExceeded]}>
+        {/* Header */}
+        <View style={styles.budgetCardHeader}>
+          <View>
+            <Text style={styles.budgetMonth}>{monthName} {budget.year}</Text>
+            {budget.notes ? <Text style={styles.budgetNotes}>{budget.notes}</Text> : null}
+          </View>
+          <View style={styles.budgetActions}>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: COLORS.primary + '15' }]}
+              onPress={() => openEditModal(budget)}
+            >
+              <MaterialIcons name="edit" size={16} color={COLORS.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: COLORS.expense + '15' }]}
+              onPress={() => handleDelete(budget)}
+            >
+              <MaterialIcons name="delete" size={16} color={COLORS.expense} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Amounts */}
+        <View style={styles.amountsRow}>
+          <View style={styles.amountBlock}>
+            <Text style={styles.amountLabel}>Budget</Text>
+            <Text style={styles.amountValue}>{CURRENCY}{budget.totalBudget.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</Text>
+          </View>
+          <View style={styles.amountBlock}>
+            <Text style={styles.amountLabel}>Spent</Text>
+            <Text style={[styles.amountValue, { color: COLORS.expense }]}>
+              {CURRENCY}{(budget.totalSpent || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            </Text>
+          </View>
+          <View style={styles.amountBlock}>
+            <Text style={styles.amountLabel}>{isExceeded ? 'Over By' : 'Remaining'}</Text>
+            <Text style={[styles.amountValue, { color: statusColor }]}>
+              {CURRENCY}{Math.abs(budget.remaining || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            </Text>
+          </View>
+        </View>
+
+        {/* Progress Bar */}
+        <View style={styles.progressSection}>
+          <View style={styles.progressBg}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${percentage}%`, backgroundColor: statusColor },
+              ]}
+            />
+          </View>
+          <View style={styles.progressLabels}>
+            <Text style={[styles.progressPct, { color: statusColor }]}>{Math.round(percentage)}% used</Text>
+            {isExceeded && (
+              <View style={styles.warningBadge}>
+                <MaterialIcons name="warning" size={12} color={COLORS.white} />
+                <Text style={styles.warningText}>Exceeded!</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={styles.loadingText}>Loading budgets...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.header}>
+        <Text style={styles.headerTitle}>Budget Manager</Text>
+        <TouchableOpacity style={styles.addBtn} onPress={openAddModal}>
+          <MaterialIcons name="add" size={24} color={COLORS.white} />
+        </TouchableOpacity>
+      </LinearGradient>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchBudgets(); }} colors={[COLORS.primary]} />}
+        showsVerticalScrollIndicator={false}
+      >
+        {budgets.length > 0 ? (
+          budgets.map((budget) => <BudgetCard key={budget._id} budget={budget} />)
+        ) : (
+          <View style={styles.emptyContainer}>
+            <MaterialIcons name="account-balance-wallet" size={72} color={COLORS.grey300} />
+            <Text style={styles.emptyTitle}>No Budgets Set</Text>
+            <Text style={styles.emptySubtitle}>Create a monthly budget to track your spending</Text>
+            <TouchableOpacity style={styles.createBtn} onPress={openAddModal}>
+              <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.createBtnGradient}>
+                <MaterialIcons name="add" size={20} color={COLORS.white} />
+                <Text style={styles.createBtnText}>Set Budget</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Budget Modal */}
+      <Modal visible={showModal} transparent animationType="slide">
+        <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowModal(false)} />
+        <View style={styles.modal}>
+          <View style={styles.modalHandle} />
+          <Text style={styles.modalTitle}>{editingBudget ? 'Edit Budget' : 'Create Budget'}</Text>
+
+          {/* Month */}
+          {!editingBudget && (
+            <>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Month (1-12)</Text>
+                <View style={[styles.inputWrapper, formErrors.month && styles.inputError]}>
+                  <MaterialIcons name="event" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.textInput}
+                    value={form.month}
+                    onChangeText={(t) => setForm((f) => ({ ...f, month: t }))}
+                    keyboardType="numeric"
+                    placeholder="e.g. 11"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
+                {formErrors.month ? <Text style={styles.errorText}>{formErrors.month}</Text> : null}
+              </View>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Year</Text>
+                <View style={[styles.inputWrapper, formErrors.year && styles.inputError]}>
+                  <MaterialIcons name="calendar-today" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.textInput}
+                    value={form.year}
+                    onChangeText={(t) => setForm((f) => ({ ...f, year: t }))}
+                    keyboardType="numeric"
+                    placeholder="e.g. 2024"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
+                {formErrors.year ? <Text style={styles.errorText}>{formErrors.year}</Text> : null}
+              </View>
+            </>
+          )}
+
+          {/* Total Budget */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Monthly Budget (₹) *</Text>
+            <View style={[styles.inputWrapper, formErrors.totalBudget && styles.inputError]}>
+              <Text style={styles.currencyIcon}>₹</Text>
+              <TextInput
+                style={styles.textInput}
+                value={form.totalBudget}
+                onChangeText={(t) => setForm((f) => ({ ...f, totalBudget: t }))}
+                keyboardType="decimal-pad"
+                placeholder="e.g. 20000"
+                placeholderTextColor={COLORS.textMuted}
+              />
+            </View>
+            {formErrors.totalBudget ? <Text style={styles.errorText}>{formErrors.totalBudget}</Text> : null}
+          </View>
+
+          {/* Notes */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Notes (Optional)</Text>
+            <View style={styles.inputWrapper}>
+              <MaterialIcons name="notes" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+              <TextInput
+                style={styles.textInput}
+                value={form.notes}
+                onChangeText={(t) => setForm((f) => ({ ...f, notes: t }))}
+                placeholder="Budget notes..."
+                placeholderTextColor={COLORS.textMuted}
+              />
+            </View>
+          </View>
+
+          <View style={styles.modalBtns}>
+            <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowModal(false)}>
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.saveBtn, saving && { opacity: 0.7 }]}
+              onPress={handleSave}
+              disabled={saving}
+            >
+              <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.saveBtnGradient}>
+                <Text style={styles.saveBtnText}>{saving ? 'Saving...' : editingBudget ? 'Update' : 'Create'}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: COLORS.background },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background },
+  loadingText: { ...FONTS.body, color: COLORS.textSecondary, marginTop: 12 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 54,
+    paddingBottom: 16,
+    paddingHorizontal: SIZES.paddingLarge,
+  },
+  headerTitle: { ...FONTS.h3, color: COLORS.white },
+  addBtn: {
+    width: 38,
+    height: 38,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollView: { flex: 1 },
+  content: { padding: SIZES.padding, paddingBottom: 30 },
+  budgetCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 14,
+    ...SHADOWS.medium,
+  },
+  budgetCardExceeded: { borderWidth: 1.5, borderColor: COLORS.expense + '55' },
+  budgetCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
+  budgetMonth: { ...FONTS.h4, fontSize: 17 },
+  budgetNotes: { ...FONTS.bodySmall, marginTop: 2, fontStyle: 'italic' },
+  budgetActions: { flexDirection: 'row', gap: 8 },
+  actionBtn: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
+  amountsRow: { flexDirection: 'row', marginBottom: 14 },
+  amountBlock: { flex: 1, alignItems: 'center' },
+  amountLabel: { ...FONTS.caption },
+  amountValue: { ...FONTS.h4, fontSize: 15, marginTop: 2 },
+  progressSection: { gap: 6 },
+  progressBg: { height: 10, backgroundColor: COLORS.grey200, borderRadius: 5, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 5 },
+  progressLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressPct: { fontSize: 12, fontWeight: '600' },
+  warningBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.expense, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, gap: 4 },
+  warningText: { color: COLORS.white, fontSize: 10, fontWeight: '700' },
+  emptyContainer: { flex: 1, alignItems: 'center', paddingTop: 80 },
+  emptyTitle: { ...FONTS.h3, color: COLORS.textSecondary, marginTop: 16 },
+  emptySubtitle: { ...FONTS.bodySmall, textAlign: 'center', marginTop: 8, maxWidth: 220 },
+  createBtn: { marginTop: 24, borderRadius: 14, overflow: 'hidden', ...SHADOWS.medium },
+  createBtnGradient: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 14, gap: 8 },
+  createBtnText: { ...FONTS.button },
+  overlay: { flex: 1, backgroundColor: COLORS.overlay },
+  modal: {
+    backgroundColor: COLORS.white,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: SIZES.paddingLarge,
+    paddingBottom: 30,
+  },
+  modalHandle: { width: 40, height: 4, backgroundColor: COLORS.grey300, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
+  modalTitle: { ...FONTS.h3, marginBottom: 20 },
+  inputGroup: { marginBottom: 14 },
+  label: { ...FONTS.label, marginBottom: 6 },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.background,
+    borderRadius: SIZES.borderRadius,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    paddingHorizontal: 14,
+    height: 50,
+  },
+  inputError: { borderColor: COLORS.error },
+  inputIcon: { marginRight: 10 },
+  currencyIcon: { fontSize: 18, fontWeight: '700', color: COLORS.textSecondary, marginRight: 8 },
+  textInput: { flex: 1, ...FONTS.body, color: COLORS.text },
+  errorText: { color: COLORS.error, fontSize: 12, marginTop: 4, marginLeft: 4 },
+  modalBtns: { flexDirection: 'row', gap: 12, marginTop: 10 },
+  cancelBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: SIZES.borderRadius,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cancelBtnText: { ...FONTS.button, color: COLORS.textSecondary },
+  saveBtn: { flex: 2, borderRadius: SIZES.borderRadius, overflow: 'hidden' },
+  saveBtnGradient: { height: 48, justifyContent: 'center', alignItems: 'center' },
+  saveBtnText: { ...FONTS.button },
+});
+
+export default BudgetScreen;
