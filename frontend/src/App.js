@@ -1,36 +1,41 @@
 import React from 'react';
-import { Provider as PaperProvider, DefaultTheme } from 'react-native-paper';
+import { Provider as PaperProvider, MD3LightTheme, MD3DarkTheme } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import AppNavigator from './navigation/AppNavigator';
-import { COLORS } from './utils/theme';
 
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: COLORS.primary,
-    accent: COLORS.secondary,
-    background: COLORS.background,
-    surface: COLORS.white,
-    text: COLORS.text,
-    placeholder: COLORS.textLight,
-    error: COLORS.error,
-  },
+const ThemedApp = () => {
+  const { colors, isDark } = useTheme();
+
+  const paperTheme = {
+    ...(isDark ? MD3DarkTheme : MD3LightTheme),
+    colors: {
+      ...(isDark ? MD3DarkTheme.colors : MD3LightTheme.colors),
+      primary: colors.primary,
+      background: colors.background,
+      surface: colors.card,
+      surfaceVariant: colors.surface,
+      outline: colors.border,
+    },
+  };
+
+  return (
+    <PaperProvider theme={paperTheme}>
+      <AuthProvider>
+        <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.background} />
+        <AppNavigator />
+      </AuthProvider>
+    </PaperProvider>
+  );
 };
 
 const App = () => {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <PaperProvider theme={theme}>
-          <AuthProvider>
-            <StatusBar style="light" backgroundColor={COLORS.primary} />
-            <AppNavigator />
-          </AuthProvider>
-        </PaperProvider>
+        <ThemedApp />
       </ThemeProvider>
     </SafeAreaProvider>
   );

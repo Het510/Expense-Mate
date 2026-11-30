@@ -6,9 +6,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { transactionService } from '../../services/apiService';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS, FONTS, SIZES, SHADOWS, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../../utils/theme';
 
 const AddTransactionScreen = ({ navigation }) => {
+  const { colors, isDark } = useTheme();
   const [type, setType] = useState('expense');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
@@ -85,13 +87,13 @@ const AddTransactionScreen = ({ navigation }) => {
       </LinearGradient>
 
       <ScrollView
-        style={styles.container}
+        style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* Type Toggle */}
-        <View style={styles.typeToggle}>
+        <View style={[styles.typeToggle, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
           <TouchableOpacity
             style={[styles.typeBtn, type === 'expense' && styles.typeBtnActive, type === 'expense' && { backgroundColor: COLORS.expense }]}
             onPress={() => { setType('expense'); setCategory(''); }}
@@ -109,17 +111,17 @@ const AddTransactionScreen = ({ navigation }) => {
         </View>
 
         {/* Amount */}
-        <View style={styles.amountCard}>
-          <Text style={styles.amountLabel}>Amount (₹)</Text>
+        <View style={[styles.amountCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.amountLabel, { color: colors.textSecondary }]}>Amount (₹)</Text>
           <View style={styles.amountRow}>
-            <Text style={styles.currencySymbol}>₹</Text>
+            <Text style={[styles.currencySymbol, { color: colors.primaryLight || colors.primary }]}>₹</Text>
             <TextInput
-              style={[styles.amountInput, errors.amount && styles.inputError]}
+              style={[styles.amountInput, { color: colors.text }, errors.amount && styles.inputError]}
               value={amount}
               onChangeText={(t) => { setAmount(t); setErrors((e) => ({ ...e, amount: '' })); }}
               keyboardType="decimal-pad"
               placeholder="0.00"
-              placeholderTextColor={COLORS.grey300}
+              placeholderTextColor={colors.textMuted || '#888'}
             />
           </View>
           {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
@@ -127,9 +129,9 @@ const AddTransactionScreen = ({ navigation }) => {
 
         {/* Category */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Category *</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Category *</Text>
           <TouchableOpacity
-            style={[styles.selectBtn, errors.category && styles.inputError]}
+            style={[styles.selectBtn, { backgroundColor: colors.card, borderColor: colors.border }, errors.category && styles.inputError]}
             onPress={() => setShowCategoryModal(true)}
           >
             {category ? (
@@ -137,29 +139,29 @@ const AddTransactionScreen = ({ navigation }) => {
                 <MaterialIcons
                   name={categories.find((c) => c.label === category)?.icon || 'label'}
                   size={20}
-                  color={categories.find((c) => c.label === category)?.color || COLORS.primary}
+                  color={categories.find((c) => c.label === category)?.color || (colors.primaryLight || colors.primary)}
                 />
-                <Text style={styles.selectedCategoryText}>{category}</Text>
+                <Text style={[styles.selectedCategoryText, { color: colors.text }]}>{category}</Text>
               </View>
             ) : (
-              <Text style={styles.placeholderText}>Select category</Text>
+              <Text style={[styles.placeholderText, { color: colors.textMuted || '#888' }]}>Select category</Text>
             )}
-            <MaterialIcons name="keyboard-arrow-down" size={22} color={COLORS.textLight} />
+            <MaterialIcons name="keyboard-arrow-down" size={22} color={colors.textLight} />
           </TouchableOpacity>
           {errors.category ? <Text style={styles.errorText}>{errors.category}</Text> : null}
         </View>
 
         {/* Description */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Description</Text>
-          <View style={styles.inputWrapper}>
-            <MaterialIcons name="notes" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Description</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <MaterialIcons name="notes" size={20} color={colors.textLight} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               value={description}
               onChangeText={setDescription}
               placeholder="What was this for? (optional)"
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
               maxLength={200}
             />
           </View>
@@ -167,25 +169,25 @@ const AddTransactionScreen = ({ navigation }) => {
 
         {/* Date */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Date *</Text>
-          <View style={[styles.inputWrapper, errors.date && styles.inputError]}>
-            <MaterialIcons name="event" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Date *</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }, errors.date && styles.inputError]}>
+            <MaterialIcons name="event" size={20} color={colors.textLight} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               value={date}
               onChangeText={(t) => { setDate(t); setErrors((e) => ({ ...e, date: '' })); }}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
               keyboardType="numeric"
             />
           </View>
           {errors.date ? <Text style={styles.errorText}>{errors.date}</Text> : null}
-          <Text style={styles.helperText}>Format: YYYY-MM-DD (e.g., {new Date().toISOString().split('T')[0]})</Text>
+          <Text style={[styles.helperText, { color: colors.textLight }]}>Format: YYYY-MM-DD (e.g., {new Date().toISOString().split('T')[0]})</Text>
         </View>
 
         {/* Payment Method */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Payment Method</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Payment Method</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
             {paymentMethods.map((method) => {
               const isSelected = paymentMethod === method;
@@ -194,7 +196,8 @@ const AddTransactionScreen = ({ navigation }) => {
                   key={method}
                   style={[
                     styles.methodChip,
-                    isSelected && styles.methodChipSelected,
+                    { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                    isSelected && { backgroundColor: colors.primaryLight || colors.primary, borderColor: colors.primaryLight || colors.primary },
                   ]}
                   onPress={() => setPaymentMethod(method)}
                   activeOpacity={0.8}
@@ -206,9 +209,9 @@ const AddTransactionScreen = ({ navigation }) => {
                       method === 'Cash' ? 'payments' : 'account-balance'
                     }
                     size={16}
-                    color={isSelected ? COLORS.white : COLORS.textSecondary}
+                    color={isSelected ? COLORS.white : colors.textSecondary}
                   />
-                  <Text style={[styles.methodChipText, isSelected && styles.methodChipTextSelected]}>
+                  <Text style={[styles.methodChipText, { color: colors.textSecondary }, isSelected && { color: COLORS.white, fontWeight: '700' }]}>
                     {method}
                   </Text>
                 </TouchableOpacity>
@@ -219,15 +222,15 @@ const AddTransactionScreen = ({ navigation }) => {
 
         {/* Note */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Note (Optional)</Text>
-          <View style={[styles.inputWrapper, { height: 80, alignItems: 'flex-start', paddingTop: 12 }]}>
-            <MaterialIcons name="edit-note" size={20} color={COLORS.textLight} style={[styles.inputIcon, { marginTop: 2 }]} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Note (Optional)</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border, height: 80, alignItems: 'flex-start', paddingTop: 12 }]}>
+            <MaterialIcons name="edit-note" size={20} color={colors.textLight} style={[styles.inputIcon, { marginTop: 2 }]} />
             <TextInput
-              style={[styles.input, { textAlignVertical: 'top' }]}
+              style={[styles.input, { color: colors.text, textAlignVertical: 'top' }]}
               value={note}
               onChangeText={setNote}
               placeholder="Add a note..."
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
               multiline
               maxLength={500}
             />
@@ -260,24 +263,28 @@ const AddTransactionScreen = ({ navigation }) => {
           activeOpacity={1}
           onPress={() => setShowCategoryModal(false)}
         />
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Select Category</Text>
+        <View style={[styles.modalContainer, { backgroundColor: colors.card, borderTopColor: colors.border, borderWidth: 1 }]}>
+          <View style={[styles.modalHandle, { backgroundColor: colors.border }]} />
+          <Text style={[styles.modalTitle, { color: colors.text }]}>Select Category</Text>
           <ScrollView showsVerticalScrollIndicator={false}>
             {categories.map((cat) => (
               <TouchableOpacity
                 key={cat.label}
-                style={[styles.categoryOption, category === cat.label && styles.categoryOptionSelected]}
+                style={[
+                  styles.categoryOption,
+                  { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                  category === cat.label && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                ]}
                 onPress={() => { setCategory(cat.label); setErrors((e) => ({ ...e, category: '' })); setShowCategoryModal(false); }}
               >
                 <View style={[styles.catIcon, { backgroundColor: cat.color + '22' }]}>
                   <MaterialIcons name={cat.icon} size={22} color={cat.color} />
                 </View>
-                <Text style={[styles.catLabel, category === cat.label && { color: COLORS.primary, fontWeight: '700' }]}>
+                <Text style={[styles.catLabel, { color: colors.text }, category === cat.label && { color: colors.primaryLight || colors.primary, fontWeight: '700' }]}>
                   {cat.label}
                 </Text>
                 {category === cat.label && (
-                  <MaterialIcons name="check-circle" size={20} color={COLORS.primary} />
+                  <MaterialIcons name="check-circle" size={20} color={colors.primaryLight || colors.primary} />
                 )}
               </TouchableOpacity>
             ))}

@@ -9,25 +9,27 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { dashboardService } from '../../services/apiService';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS, FONTS, SIZES, SHADOWS, CURRENCY, MONTHS } from '../../utils/theme';
 import TransactionItem from '../../components/TransactionItem';
 
 const { width } = Dimensions.get('window');
 
-const StatCard = ({ title, amount, icon, color, background }) => (
-  <View style={[styles.statCard, { backgroundColor: background || COLORS.white }]}>
+const StatCard = ({ title, amount, icon, color, background, colors }) => (
+  <View style={[styles.statCard, { backgroundColor: background || (colors ? colors.card : COLORS.white), borderColor: colors?.border, borderWidth: 1 }]}>
     <View style={[styles.statIcon, { backgroundColor: color + '22' }]}>
       <MaterialIcons name={icon} size={22} color={color} />
     </View>
-    <Text style={styles.statAmount}>
+    <Text style={[styles.statAmount, { color: colors ? colors.text : COLORS.text }]}>
       {CURRENCY}{Math.abs(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
     </Text>
-    <Text style={styles.statTitle}>{title}</Text>
+    <Text style={[styles.statTitle, { color: colors ? colors.textSecondary : COLORS.textSecondary }]}>{title}</Text>
   </View>
 );
 
 const DashboardScreen = ({ navigation }) => {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const [summary, setSummary] = useState(null);
   const [monthlyExpenseData, setMonthlyExpenseData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,13 +85,13 @@ const DashboardScreen = ({ navigation }) => {
 
   return (
     <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+      style={[styles.container, { backgroundColor: colors.background }]}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
       <LinearGradient
-        colors={[COLORS.primary, COLORS.primaryLight, COLORS.secondary]}
+        colors={['#172554', '#1E3A8A', '#0F172A']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -146,24 +148,26 @@ const DashboardScreen = ({ navigation }) => {
           amount={summary?.totalIncome || 0}
           icon="arrow-downward"
           color={COLORS.income}
+          colors={colors}
         />
         <StatCard
           title="Expenses"
           amount={summary?.totalExpense || 0}
           icon="arrow-upward"
           color={COLORS.expense}
+          colors={colors}
         />
       </View>
 
       {/* Monthly Summary */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>📅 {currentMonthName} Summary</Text>
-        <View style={styles.monthlyCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>📅 {currentMonthName} Summary</Text>
+        <View style={[styles.monthlyCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
           <View style={styles.monthlyRow}>
             <View style={styles.monthlyItem}>
               <View style={[styles.monthlyDot, { backgroundColor: COLORS.income }]} />
               <View>
-                <Text style={styles.monthlyLabel}>Income</Text>
+                <Text style={[styles.monthlyLabel, { color: colors.textSecondary }]}>Income</Text>
                 <Text style={[styles.monthlyAmount, { color: COLORS.income }]}>
                   {formatAmount(summary?.monthly?.income || 0)}
                 </Text>
@@ -172,15 +176,15 @@ const DashboardScreen = ({ navigation }) => {
             <View style={styles.monthlyItem}>
               <View style={[styles.monthlyDot, { backgroundColor: COLORS.expense }]} />
               <View>
-                <Text style={styles.monthlyLabel}>Expenses</Text>
+                <Text style={[styles.monthlyLabel, { color: colors.textSecondary }]}>Expenses</Text>
                 <Text style={[styles.monthlyAmount, { color: COLORS.expense }]}>
                   {formatAmount(summary?.monthly?.expense || 0)}
                 </Text>
               </View>
             </View>
           </View>
-          <View style={styles.savingsRow}>
-            <Text style={styles.savingsLabel}>Monthly Savings</Text>
+          <View style={[styles.savingsRow, { borderTopColor: colors.border }]}>
+            <Text style={[styles.savingsLabel, { color: colors.textSecondary }]}>Monthly Savings</Text>
             <Text style={[styles.savingsAmount, {
               color: (summary?.monthly?.savings || 0) >= 0 ? COLORS.income : COLORS.expense,
             }]}>
@@ -193,10 +197,10 @@ const DashboardScreen = ({ navigation }) => {
       {/* Budget Widget */}
       {summary?.budget && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💰 Budget Status</Text>
-          <View style={[styles.budgetCard, summary.budget.isExceeded && styles.budgetCardWarning]}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>💰 Budget Status</Text>
+          <View style={[styles.budgetCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }, summary.budget.isExceeded && styles.budgetCardWarning]}>
             <View style={styles.budgetHeader}>
-              <Text style={styles.budgetMonth}>{currentMonthName} Budget</Text>
+              <Text style={[styles.budgetMonth, { color: colors.text }]}>{currentMonthName} Budget</Text>
               {summary.budget.isExceeded && (
                 <View style={styles.warningBadge}>
                   <MaterialIcons name="warning" size={14} color={COLORS.white} />
@@ -233,12 +237,12 @@ const DashboardScreen = ({ navigation }) => {
       {/* Monthly Expense Chart */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>📊 Monthly Expense Chart</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>📊 Monthly Expense Chart</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Analytics')}>
-            <Text style={styles.seeAll}>Details</Text>
+            <Text style={[styles.seeAll, { color: colors.primaryLight || colors.primary }]}>Details</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.chartCard}>
+        <View style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
           {monthlyExpenseData.some((v) => v > 0) ? (
             <BarChart
               data={{
@@ -251,10 +255,10 @@ const DashboardScreen = ({ navigation }) => {
               flatColor
               showValuesOnTopOfBars={false}
               chartConfig={{
-                backgroundGradientFrom: COLORS.white,
-                backgroundGradientTo: COLORS.white,
-                color: (opacity = 1) => `rgba(26, 35, 126, ${opacity})`,
-                labelColor: () => COLORS.textSecondary,
+                backgroundGradientFrom: colors.card,
+                backgroundGradientTo: colors.card,
+                color: (opacity = 1) => isDark ? `rgba(129, 140, 248, ${opacity})` : `rgba(26, 35, 126, ${opacity})`,
+                labelColor: () => colors.textSecondary,
                 decimalPlaces: 0,
                 propsForLabels: { fontSize: 10 },
               }}
@@ -262,8 +266,8 @@ const DashboardScreen = ({ navigation }) => {
             />
           ) : (
             <View style={styles.emptyChart}>
-              <MaterialIcons name="bar-chart" size={36} color={COLORS.grey300} />
-              <Text style={styles.emptySubtext}>Add expenses to see your monthly chart</Text>
+              <MaterialIcons name="bar-chart" size={36} color={colors.textLight} />
+              <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>Add expenses to see your monthly chart</Text>
             </View>
           )}
         </View>
@@ -272,9 +276,9 @@ const DashboardScreen = ({ navigation }) => {
       {/* Recent Transactions */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>🕐 Recent Transactions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>🕐 Recent Transactions</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Transactions')}>
-            <Text style={styles.seeAll}>See All</Text>
+            <Text style={[styles.seeAll, { color: colors.primaryLight || colors.primary }]}>See All</Text>
           </TouchableOpacity>
         </View>
 

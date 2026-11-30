@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BarChart, PieChart } from 'react-native-chart-kit';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTheme } from '../../context/ThemeContext';
 import { dashboardService } from '../../services/apiService';
 import { COLORS, FONTS, SIZES, SHADOWS, CURRENCY, MONTHS, EXPENSE_CATEGORIES } from '../../utils/theme';
 
@@ -14,6 +15,7 @@ const { width } = Dimensions.get('window');
 const CHART_WIDTH = width - 40;
 
 const AnalyticsScreen = () => {
+  const { colors, isDark } = useTheme();
   const [analytics, setAnalytics] = useState(null);
   const [insights, setInsights] = useState(null);
   const [comparison, setComparison] = useState(null);
@@ -49,10 +51,10 @@ const AnalyticsScreen = () => {
     `${CURRENCY}${(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
   const chartConfig = {
-    backgroundGradientFrom: COLORS.white,
-    backgroundGradientTo: COLORS.white,
-    color: (opacity = 1) => `rgba(26, 35, 126, ${opacity})`,
-    labelColor: () => COLORS.textSecondary,
+    backgroundGradientFrom: colors.card,
+    backgroundGradientTo: colors.card,
+    color: (opacity = 1) => isDark ? `rgba(129, 140, 248, ${opacity})` : `rgba(26, 35, 126, ${opacity})`,
+    labelColor: () => colors.textSecondary,
     strokeWidth: 2,
     propsForLabels: { fontSize: 10 },
     decimalPlaces: 0,
@@ -89,37 +91,37 @@ const AnalyticsScreen = () => {
     name: item.category.length > 10 ? item.category.substring(0, 10) + '..' : item.category,
     amount: Math.round(item.amount),
     color: pieColors[i % pieColors.length],
-    legendFontColor: COLORS.textSecondary,
+    legendFontColor: colors.textSecondary,
     legendFontSize: 11,
   })) || [];
 
   const SummaryCard = ({ label, value, color, icon }) => (
-    <View style={styles.summaryCard}>
+    <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
       <View style={[styles.summaryIcon, { backgroundColor: color + '20' }]}>
         <MaterialIcons name={icon} size={24} color={color} />
       </View>
       <Text style={[styles.summaryValue, { color }]}>{formatAmount(value)}</Text>
-      <Text style={styles.summaryLabel}>{label}</Text>
+      <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{label}</Text>
     </View>
   );
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Loading analytics...</Text>
+      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primaryLight || colors.primary} />
+        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading analytics...</Text>
       </View>
     );
   }
 
   return (
     <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchAnalytics(); }} colors={[COLORS.primary]} />}
+      style={[styles.container, { backgroundColor: colors.background }]}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchAnalytics(); }} colors={[colors.primary]} />}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.header}>
+      <LinearGradient colors={['#172554', '#1E3A8A', '#0F172A']} style={styles.header}>
         <Text style={styles.headerTitle}>Analytics</Text>
         <View style={styles.yearSelector}>
           <TouchableOpacity onPress={() => setYear((y) => y - 1)}>
@@ -135,7 +137,7 @@ const AnalyticsScreen = () => {
       <View style={styles.content}>
         {/* Smart Spending Insights (Premium Feature) */}
         {insights && (
-          <View style={styles.insightsCard}>
+          <View style={[styles.insightsCard, { backgroundColor: colors.card, borderColor: isDark ? '#D97706' : '#FFE082' }]}>
             <View style={styles.insightsHeader}>
               <MaterialIcons name="auto-awesome" size={20} color="#FFB300" />
               <Text style={styles.insightsTitle}>Smart Spending Insights</Text>
@@ -143,15 +145,15 @@ const AnalyticsScreen = () => {
 
             {insights.highestCategory && (
               <View style={styles.insightRow}>
-                <Text style={styles.insightLabel}>Top Spending Category:</Text>
-                <Text style={styles.insightHighlight}>
+                <Text style={[styles.insightLabel, { color: colors.textSecondary }]}>Top Spending Category:</Text>
+                <Text style={[styles.insightHighlight, { color: colors.text }]}>
                   {insights.highestCategory.category} ({insights.highestCategory.percentage}%)
                 </Text>
               </View>
             )}
 
             <View style={styles.insightRow}>
-              <Text style={styles.insightLabel}>Month vs Previous Month:</Text>
+              <Text style={[styles.insightLabel, { color: colors.textSecondary }]}>Month vs Previous Month:</Text>
               <Text
                 style={[
                   styles.insightHighlight,
@@ -163,11 +165,11 @@ const AnalyticsScreen = () => {
             </View>
 
             {insights.suggestions && insights.suggestions.map((s, idx) => (
-              <View key={idx} style={styles.suggestionBox}>
-                <MaterialIcons name="lightbulb" size={16} color={COLORS.primary} style={{ marginTop: 2 }} />
+              <View key={idx} style={[styles.suggestionBox, { backgroundColor: isDark ? '#2D2311' : '#FFF8E1' }]}>
+                <MaterialIcons name="lightbulb" size={16} color={isDark ? '#FBBF24' : COLORS.primary} style={{ marginTop: 2 }} />
                 <View style={{ flex: 1, marginLeft: 8 }}>
-                  <Text style={styles.suggestionTitle}>{s.title}</Text>
-                  <Text style={styles.suggestionMsg}>{s.message}</Text>
+                  <Text style={[styles.suggestionTitle, { color: isDark ? '#FDE68A' : '#B78103' }]}>{s.title}</Text>
+                  <Text style={[styles.suggestionMsg, { color: isDark ? '#E5E7EB' : '#5D4037' }]}>{s.message}</Text>
                 </View>
               </View>
             ))}
@@ -176,30 +178,30 @@ const AnalyticsScreen = () => {
 
         {/* Month vs Month Comparison Card */}
         {comparison && (
-          <View style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Month-over-Month Comparison</Text>
+          <View style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+            <Text style={[styles.chartTitle, { color: colors.text }]}>Month-over-Month Comparison</Text>
             <View style={styles.monthCompareRow}>
               <View style={styles.monthCol}>
-                <Text style={styles.monthColHeader}>Prev Month</Text>
-                <Text style={styles.monthColValue}>
+                <Text style={[styles.monthColHeader, { color: colors.textSecondary }]}>Prev Month</Text>
+                <Text style={[styles.monthColValue, { color: colors.text }]}>
                   {formatAmount(comparison.previousMonth?.expense)}
                 </Text>
-                <Text style={styles.monthColSub}>Expenses</Text>
+                <Text style={[styles.monthColSub, { color: colors.textSecondary }]}>Expenses</Text>
               </View>
 
-              <View style={styles.vsBadge}>
-                <Text style={styles.vsBadgeText}>
+              <View style={[styles.vsBadge, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.vsBadgeText, { color: colors.primaryLight || colors.primary }]}>
                   {parseFloat(comparison.changes?.expenseChangePct) > 0 ? '▲' : '▼'}{' '}
                   {Math.abs(parseFloat(comparison.changes?.expenseChangePct))}%
                 </Text>
               </View>
 
               <View style={styles.monthCol}>
-                <Text style={styles.monthColHeader}>This Month</Text>
+                <Text style={[styles.monthColHeader, { color: colors.textSecondary }]}>This Month</Text>
                 <Text style={[styles.monthColValue, { color: COLORS.expense }]}>
                   {formatAmount(comparison.currentMonth?.expense)}
                 </Text>
-                <Text style={styles.monthColSub}>Expenses</Text>
+                <Text style={[styles.monthColSub, { color: colors.textSecondary }]}>Expenses</Text>
               </View>
             </View>
           </View>
@@ -209,12 +211,12 @@ const AnalyticsScreen = () => {
         <View style={styles.summaryRow}>
           <SummaryCard label="Income" value={analytics?.totalIncome} color={COLORS.income} icon="trending-up" />
           <SummaryCard label="Expenses" value={analytics?.totalExpense} color={COLORS.expense} icon="trending-down" />
-          <SummaryCard label="Savings" value={analytics?.totalSavings} color={COLORS.primary} icon="savings" />
+          <SummaryCard label="Savings" value={analytics?.totalSavings} color={colors.primaryLight || colors.primary} icon="savings" />
         </View>
 
         {/* Monthly Expense Bar Chart */}
-        <View style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Monthly Expenses</Text>
+        <View style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.chartTitle, { color: colors.text }]}>Monthly Expenses</Text>
           {barData && analytics.monthlyExpense.some((v) => v > 0) ? (
             <BarChart
               data={barData}
@@ -229,15 +231,15 @@ const AnalyticsScreen = () => {
             />
           ) : (
             <View style={styles.noData}>
-              <MaterialIcons name="bar-chart" size={40} color={COLORS.grey300} />
-              <Text style={styles.noDataText}>No expense data for {year}</Text>
+              <MaterialIcons name="bar-chart" size={40} color={colors.textLight} />
+              <Text style={[styles.noDataText, { color: colors.textSecondary }]}>No expense data for {year}</Text>
             </View>
           )}
         </View>
 
         {/* Monthly Income Bar Chart */}
-        <View style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Monthly Income</Text>
+        <View style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.chartTitle, { color: colors.text }]}>Monthly Income</Text>
           {incomeBarData && analytics.monthlyIncome.some((v) => v > 0) ? (
             <BarChart
               data={incomeBarData}
@@ -251,15 +253,15 @@ const AnalyticsScreen = () => {
             />
           ) : (
             <View style={styles.noData}>
-              <MaterialIcons name="bar-chart" size={40} color={COLORS.grey300} />
-              <Text style={styles.noDataText}>No income data for {year}</Text>
+              <MaterialIcons name="bar-chart" size={40} color={colors.textLight} />
+              <Text style={[styles.noDataText, { color: colors.textSecondary }]}>No income data for {year}</Text>
             </View>
           )}
         </View>
 
         {/* Category Pie Chart */}
-        <View style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Expense by Category</Text>
+        <View style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.chartTitle, { color: colors.text }]}>Expense by Category</Text>
           {pieData.length > 0 ? (
             <>
               <PieChart
@@ -278,35 +280,35 @@ const AnalyticsScreen = () => {
                 {analytics.categoryExpense.slice(0, 8).map((item, i) => (
                   <View key={item.category} style={styles.categoryRow}>
                     <View style={[styles.categoryDot, { backgroundColor: pieColors[i % pieColors.length] }]} />
-                    <Text style={styles.categoryName}>{item.category}</Text>
-                    <Text style={styles.categoryAmount}>{formatAmount(item.amount)}</Text>
+                    <Text style={[styles.categoryName, { color: colors.text }]}>{item.category}</Text>
+                    <Text style={[styles.categoryAmount, { color: colors.textSecondary }]}>{formatAmount(item.amount)}</Text>
                   </View>
                 ))}
               </View>
             </>
           ) : (
             <View style={styles.noData}>
-              <MaterialIcons name="pie-chart" size={40} color={COLORS.grey300} />
-              <Text style={styles.noDataText}>No category data for {year}</Text>
+              <MaterialIcons name="pie-chart" size={40} color={colors.textLight} />
+              <Text style={[styles.noDataText, { color: colors.textSecondary }]}>No category data for {year}</Text>
             </View>
           )}
         </View>
 
         {/* Income vs Expense Comparison */}
-        <View style={styles.comparisonCard}>
-          <Text style={styles.chartTitle}>Income vs Expense</Text>
+        <View style={[styles.comparisonCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.chartTitle, { color: colors.text }]}>Income vs Expense</Text>
           <View style={styles.comparisonRow}>
             <View style={styles.comparisonItem}>
-              <Text style={styles.comparisonLabel}>Total Income</Text>
+              <Text style={[styles.comparisonLabel, { color: colors.textSecondary }]}>Total Income</Text>
               <Text style={[styles.comparisonValue, { color: COLORS.income }]}>
                 {formatAmount(analytics?.totalIncome)}
               </Text>
             </View>
             <View style={styles.comparisonVs}>
-              <Text style={styles.vsText}>vs</Text>
+              <Text style={[styles.vsText, { color: colors.textSecondary }]}>vs</Text>
             </View>
             <View style={styles.comparisonItem}>
-              <Text style={styles.comparisonLabel}>Total Expenses</Text>
+              <Text style={[styles.comparisonLabel, { color: colors.textSecondary }]}>Total Expenses</Text>
               <Text style={[styles.comparisonValue, { color: COLORS.expense }]}>
                 {formatAmount(analytics?.totalExpense)}
               </Text>
@@ -337,8 +339,8 @@ const AnalyticsScreen = () => {
             </View>
           )}
 
-          <View style={styles.savingsRow}>
-            <Text style={styles.savingsLabel}>Net Savings ({year})</Text>
+          <View style={[styles.savingsRow, { borderTopColor: colors.border }]}>
+            <Text style={[styles.savingsLabel, { color: colors.textSecondary }]}>Net Savings ({year})</Text>
             <Text style={[styles.savingsValue, {
               color: (analytics?.totalSavings || 0) >= 0 ? COLORS.income : COLORS.expense,
             }]}>

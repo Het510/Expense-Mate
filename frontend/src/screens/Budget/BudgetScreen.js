@@ -6,10 +6,12 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTheme } from '../../context/ThemeContext';
 import { budgetService } from '../../services/apiService';
 import { COLORS, FONTS, SIZES, SHADOWS, CURRENCY, MONTHS } from '../../utils/theme';
 
 const BudgetScreen = () => {
+  const { colors, isDark } = useTheme();
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -130,19 +132,19 @@ const BudgetScreen = () => {
     const monthName = MONTHS[budget.month - 1];
 
     return (
-      <View style={[styles.budgetCard, isExceeded && styles.budgetCardExceeded]}>
+      <View style={[styles.budgetCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }, isExceeded && styles.budgetCardExceeded]}>
         {/* Header */}
         <View style={styles.budgetCardHeader}>
           <View>
-            <Text style={styles.budgetMonth}>{monthName} {budget.year}</Text>
-            {budget.notes ? <Text style={styles.budgetNotes}>{budget.notes}</Text> : null}
+            <Text style={[styles.budgetMonth, { color: colors.text }]}>{monthName} {budget.year}</Text>
+            {budget.notes ? <Text style={[styles.budgetNotes, { color: colors.textSecondary }]}>{budget.notes}</Text> : null}
           </View>
           <View style={styles.budgetActions}>
             <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: COLORS.primary + '15' }]}
+              style={[styles.actionBtn, { backgroundColor: colors.surface }]}
               onPress={() => openEditModal(budget)}
             >
-              <MaterialIcons name="edit" size={16} color={COLORS.primary} />
+              <MaterialIcons name="edit" size={16} color={colors.primaryLight || colors.primary} />
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionBtn, { backgroundColor: COLORS.expense + '15' }]}
@@ -156,17 +158,17 @@ const BudgetScreen = () => {
         {/* Amounts */}
         <View style={styles.amountsRow}>
           <View style={styles.amountBlock}>
-            <Text style={styles.amountLabel}>Budget</Text>
-            <Text style={styles.amountValue}>{CURRENCY}{budget.totalBudget.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</Text>
+            <Text style={[styles.amountLabel, { color: colors.textSecondary }]}>Budget</Text>
+            <Text style={[styles.amountValue, { color: colors.text }]}>{CURRENCY}{budget.totalBudget.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</Text>
           </View>
           <View style={styles.amountBlock}>
-            <Text style={styles.amountLabel}>Spent</Text>
+            <Text style={[styles.amountLabel, { color: colors.textSecondary }]}>Spent</Text>
             <Text style={[styles.amountValue, { color: COLORS.expense }]}>
               {CURRENCY}{(budget.totalSpent || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
             </Text>
           </View>
           <View style={styles.amountBlock}>
-            <Text style={styles.amountLabel}>{isExceeded ? 'Over By' : 'Remaining'}</Text>
+            <Text style={[styles.amountLabel, { color: colors.textSecondary }]}>{isExceeded ? 'Over By' : 'Remaining'}</Text>
             <Text style={[styles.amountValue, { color: statusColor }]}>
               {CURRENCY}{Math.abs(budget.remaining || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
             </Text>
@@ -201,19 +203,19 @@ const BudgetScreen = () => {
 
         {/* Category-Level Budgets */}
         {budget.categoryBudgets && budget.categoryBudgets.length > 0 && (
-          <View style={{ marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border }}>
-            <Text style={{ fontSize: 13, fontWeight: '700', marginBottom: 8, color: COLORS.text }}>
+          <View style={{ marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', marginBottom: 8, color: colors.text }}>
               Category Budgets
             </Text>
             {budget.categoryBudgets.map((cb, i) => (
               <View key={i} style={{ marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: COLORS.text }}>{cb.category}</Text>
-                  <Text style={{ fontSize: 12, color: cb.isExceeded ? COLORS.expense : COLORS.textSecondary }}>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{cb.category}</Text>
+                  <Text style={{ fontSize: 12, color: cb.isExceeded ? COLORS.expense : colors.textSecondary }}>
                     {CURRENCY}{cb.spent || 0} / {CURRENCY}{cb.amount}
                   </Text>
                 </View>
-                <View style={{ height: 6, backgroundColor: COLORS.grey200, borderRadius: 3, overflow: 'hidden' }}>
+                <View style={{ height: 6, backgroundColor: colors.surface, borderRadius: 3, overflow: 'hidden' }}>
                   <View
                     style={{
                       height: '100%',
@@ -232,16 +234,16 @@ const BudgetScreen = () => {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Loading budgets...</Text>
+      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading budgets...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.header}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <LinearGradient colors={['#172554', '#1E3A8A', '#0F172A']} style={styles.header}>
         <Text style={styles.headerTitle}>Budget Manager</Text>
         <TouchableOpacity style={styles.addBtn} onPress={openAddModal}>
           <MaterialIcons name="add" size={24} color={COLORS.white} />
@@ -251,16 +253,16 @@ const BudgetScreen = () => {
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchBudgets(); }} colors={[COLORS.primary]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchBudgets(); }} colors={[colors.primary]} />}
         showsVerticalScrollIndicator={false}
       >
         {budgets.length > 0 ? (
           budgets.map((budget) => <BudgetCard key={budget._id} budget={budget} />)
         ) : (
           <View style={styles.emptyContainer}>
-            <MaterialIcons name="account-balance-wallet" size={72} color={COLORS.grey300} />
-            <Text style={styles.emptyTitle}>No Budgets Set</Text>
-            <Text style={styles.emptySubtitle}>Create a monthly budget to track your spending</Text>
+            <MaterialIcons name="account-balance-wallet" size={72} color={colors.textLight} />
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>No Budgets Set</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>Create a monthly budget to track your spending</Text>
             <TouchableOpacity style={styles.createBtn} onPress={openAddModal}>
               <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.createBtnGradient}>
                 <MaterialIcons name="add" size={20} color={COLORS.white} />
@@ -274,39 +276,39 @@ const BudgetScreen = () => {
       {/* Budget Modal */}
       <Modal visible={showModal} transparent animationType="slide">
         <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowModal(false)} />
-        <View style={styles.modal}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{editingBudget ? 'Edit Budget' : 'Create Budget'}</Text>
+        <View style={[styles.modal, { backgroundColor: colors.card, borderTopColor: colors.border, borderWidth: 1 }]}>
+          <View style={[styles.modalHandle, { backgroundColor: colors.border }]} />
+          <Text style={[styles.modalTitle, { color: colors.text }]}>{editingBudget ? 'Edit Budget' : 'Create Budget'}</Text>
 
           {/* Month */}
           {!editingBudget && (
             <>
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Month (1-12)</Text>
-                <View style={[styles.inputWrapper, formErrors.month && styles.inputError]}>
-                  <MaterialIcons name="event" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+                <Text style={[styles.label, { color: colors.textSecondary }]}>Month (1-12)</Text>
+                <View style={[styles.inputWrapper, { backgroundColor: colors.surface, borderColor: colors.border }, formErrors.month && styles.inputError]}>
+                  <MaterialIcons name="event" size={20} color={colors.textSecondary} style={styles.inputIcon} />
                   <TextInput
-                    style={styles.textInput}
+                    style={[styles.textInput, { color: colors.text }]}
                     value={form.month}
                     onChangeText={(t) => setForm((f) => ({ ...f, month: t }))}
                     keyboardType="numeric"
                     placeholder="e.g. 11"
-                    placeholderTextColor={COLORS.textMuted}
+                    placeholderTextColor={colors.textMuted || '#888'}
                   />
                 </View>
                 {formErrors.month ? <Text style={styles.errorText}>{formErrors.month}</Text> : null}
               </View>
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Year</Text>
-                <View style={[styles.inputWrapper, formErrors.year && styles.inputError]}>
-                  <MaterialIcons name="calendar-today" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+                <Text style={[styles.label, { color: colors.textSecondary }]}>Year</Text>
+                <View style={[styles.inputWrapper, { backgroundColor: colors.surface, borderColor: colors.border }, formErrors.year && styles.inputError]}>
+                  <MaterialIcons name="calendar-today" size={20} color={colors.textSecondary} style={styles.inputIcon} />
                   <TextInput
-                    style={styles.textInput}
+                    style={[styles.textInput, { color: colors.text }]}
                     value={form.year}
                     onChangeText={(t) => setForm((f) => ({ ...f, year: t }))}
                     keyboardType="numeric"
-                    placeholder="e.g. 2024"
-                    placeholderTextColor={COLORS.textMuted}
+                    placeholder="e.g. 2026"
+                    placeholderTextColor={colors.textMuted || '#888'}
                   />
                 </View>
                 {formErrors.year ? <Text style={styles.errorText}>{formErrors.year}</Text> : null}
@@ -316,16 +318,16 @@ const BudgetScreen = () => {
 
           {/* Total Budget */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Monthly Budget (₹) *</Text>
-            <View style={[styles.inputWrapper, formErrors.totalBudget && styles.inputError]}>
-              <Text style={styles.currencyIcon}>₹</Text>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Monthly Budget (₹) *</Text>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.surface, borderColor: colors.border }, formErrors.totalBudget && styles.inputError]}>
+              <Text style={[styles.currencyIcon, { color: colors.primaryLight || colors.primary }]}>₹</Text>
               <TextInput
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.text }]}
                 value={form.totalBudget}
                 onChangeText={(t) => setForm((f) => ({ ...f, totalBudget: t }))}
                 keyboardType="decimal-pad"
                 placeholder="e.g. 20000"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted || '#888'}
               />
             </View>
             {formErrors.totalBudget ? <Text style={styles.errorText}>{formErrors.totalBudget}</Text> : null}
@@ -333,15 +335,15 @@ const BudgetScreen = () => {
 
           {/* Notes */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Notes (Optional)</Text>
-            <View style={styles.inputWrapper}>
-              <MaterialIcons name="notes" size={20} color={COLORS.textLight} style={styles.inputIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Notes (Optional)</Text>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <MaterialIcons name="notes" size={20} color={colors.textSecondary} style={styles.inputIcon} />
               <TextInput
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.text }]}
                 value={form.notes}
                 onChangeText={(t) => setForm((f) => ({ ...f, notes: t }))}
                 placeholder="Budget notes..."
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted || '#888'}
               />
             </View>
           </View>

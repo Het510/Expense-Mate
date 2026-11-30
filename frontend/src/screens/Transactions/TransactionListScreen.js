@@ -6,6 +6,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTheme } from '../../context/ThemeContext';
 import { transactionService } from '../../services/apiService';
 import TransactionItem from '../../components/TransactionItem';
 import { COLORS, FONTS, SIZES, SHADOWS, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../../utils/theme';
@@ -16,6 +17,7 @@ const ALL_CATEGORIES = [
 ];
 
 const TransactionListScreen = ({ navigation }) => {
+  const { colors, isDark } = useTheme();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -131,9 +133,9 @@ const TransactionListScreen = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <LinearGradient colors={[COLORS.primary, COLORS.primaryLight]} style={styles.header}>
+      <LinearGradient colors={['#172554', '#1E3A8A', '#0F172A']} style={styles.header}>
         <Text style={styles.headerTitle}>Transaction History</Text>
         <TouchableOpacity
           style={[styles.filterBtn, hasFilters && styles.filterBtnActive]}
@@ -144,20 +146,20 @@ const TransactionListScreen = ({ navigation }) => {
       </LinearGradient>
 
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBar}>
-          <MaterialIcons name="search" size={20} color={COLORS.textLight} />
+      <View style={[styles.searchContainer, { backgroundColor: colors.background }]}>
+        <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <MaterialIcons name="search" size={20} color={colors.textLight} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.text }]}
             placeholder="Search transactions..."
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={colors.textLight}
             value={search}
             onChangeText={setSearch}
             returnKeyType="search"
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <MaterialIcons name="close" size={20} color={COLORS.textLight} />
+              <MaterialIcons name="close" size={20} color={colors.textLight} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -165,24 +167,24 @@ const TransactionListScreen = ({ navigation }) => {
 
       {/* Summary */}
       {transactions.length > 0 && (
-        <View style={styles.summaryRow}>
+        <View style={[styles.summaryRow, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Income</Text>
+            <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Income</Text>
             <Text style={[styles.summaryAmount, { color: COLORS.income }]}>
               +₹{totalIncome.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
             </Text>
           </View>
-          <View style={styles.summaryDivider} />
+          <View style={[styles.summaryDivider, { backgroundColor: colors.border }]} />
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Expenses</Text>
+            <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Expenses</Text>
             <Text style={[styles.summaryAmount, { color: COLORS.expense }]}>
               -₹{totalExpense.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
             </Text>
           </View>
-          <View style={styles.summaryDivider} />
+          <View style={[styles.summaryDivider, { backgroundColor: colors.border }]} />
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Count</Text>
-            <Text style={styles.summaryAmount}>{transactions.length}</Text>
+            <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Count</Text>
+            <Text style={[styles.summaryAmount, { color: colors.text }]}>{transactions.length}</Text>
           </View>
         </View>
       )}
@@ -191,26 +193,26 @@ const TransactionListScreen = ({ navigation }) => {
       {hasFilters && (
         <View style={styles.filterTags}>
           {filterType ? (
-            <View style={styles.filterTag}>
-              <Text style={styles.filterTagText}>{filterType}</Text>
+            <View style={[styles.filterTag, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.filterTagText, { color: isDark ? '#818CF8' : colors.primary }]}>{filterType}</Text>
               <TouchableOpacity onPress={() => setFilterType('')}>
-                <MaterialIcons name="close" size={14} color={COLORS.primary} />
+                <MaterialIcons name="close" size={14} color={isDark ? '#818CF8' : colors.primary} />
               </TouchableOpacity>
             </View>
           ) : null}
           {filterCategory ? (
-            <View style={styles.filterTag}>
-              <Text style={styles.filterTagText}>{filterCategory}</Text>
+            <View style={[styles.filterTag, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.filterTagText, { color: isDark ? '#818CF8' : colors.primary }]}>{filterCategory}</Text>
               <TouchableOpacity onPress={() => setFilterCategory('')}>
-                <MaterialIcons name="close" size={14} color={COLORS.primary} />
+                <MaterialIcons name="close" size={14} color={isDark ? '#818CF8' : colors.primary} />
               </TouchableOpacity>
             </View>
           ) : null}
           {(startDate || endDate) ? (
-            <View style={styles.filterTag}>
-              <Text style={styles.filterTagText}>{startDate || '...'} to {endDate || '...'}</Text>
+            <View style={[styles.filterTag, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.filterTagText, { color: isDark ? '#818CF8' : colors.primary }]}>{startDate || '...'} to {endDate || '...'}</Text>
               <TouchableOpacity onPress={() => applyDatePreset('')}>
-                <MaterialIcons name="close" size={14} color={COLORS.primary} />
+                <MaterialIcons name="close" size={14} color={isDark ? '#818CF8' : colors.primary} />
               </TouchableOpacity>
             </View>
           ) : null}
@@ -219,7 +221,7 @@ const TransactionListScreen = ({ navigation }) => {
 
       {/* Sort Bar */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: SIZES.padding, paddingVertical: 6, gap: 8 }}>
-        <MaterialIcons name="sort" size={18} color={COLORS.textSecondary} />
+        <MaterialIcons name="sort" size={18} color={colors.textSecondary} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {[
             { id: 'newest', label: 'Newest' },
@@ -233,15 +235,15 @@ const TransactionListScreen = ({ navigation }) => {
                 key={item.id}
                 onPress={() => setSortBy(item.id)}
                 style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
                   borderRadius: 14,
-                  backgroundColor: isSelected ? COLORS.primary : COLORS.white,
+                  backgroundColor: isSelected ? (colors.primaryLight || colors.primary) : colors.card,
                   borderWidth: 1,
-                  borderColor: isSelected ? COLORS.primary : COLORS.border,
+                  borderColor: isSelected ? (colors.primaryLight || colors.primary) : colors.border,
                 }}
               >
-                <Text style={{ fontSize: 11, fontWeight: '600', color: isSelected ? COLORS.white : COLORS.textSecondary }}>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: isSelected ? '#FFFFFF' : colors.textSecondary }}>
                   {item.label}
                 </Text>
               </TouchableOpacity>
@@ -296,10 +298,10 @@ const TransactionListScreen = ({ navigation }) => {
       {/* Filter Modal */}
       <Modal visible={showFilterModal} transparent animationType="slide">
         <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowFilterModal(false)} />
-        <View style={styles.filterModal}>
-          <View style={styles.modalHandle} />
+        <View style={[styles.filterModal, { backgroundColor: colors.card, borderTopColor: colors.border, borderWidth: 1 }]}>
+          <View style={[styles.modalHandle, { backgroundColor: colors.border }]} />
           <View style={styles.filterModalHeader}>
-            <Text style={styles.filterModalTitle}>Filter Transactions</Text>
+            <Text style={[styles.filterModalTitle, { color: colors.text }]}>Filter Transactions</Text>
             <TouchableOpacity onPress={clearFilters}>
               <Text style={styles.clearText}>Clear All</Text>
             </TouchableOpacity>
@@ -307,15 +309,23 @@ const TransactionListScreen = ({ navigation }) => {
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Type Filter */}
-            <Text style={styles.filterSection}>Type</Text>
+            <Text style={[styles.filterSection, { color: colors.textSecondary }]}>Type</Text>
             <View style={styles.filterOptions}>
               {['', 'income', 'expense'].map((t) => (
                 <TouchableOpacity
                   key={t || 'all'}
-                  style={[styles.filterOption, filterType === t && styles.filterOptionActive]}
+                  style={[
+                    styles.filterOption,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    filterType === t && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                  ]}
                   onPress={() => setFilterType(t)}
                 >
-                  <Text style={[styles.filterOptionText, filterType === t && styles.filterOptionTextActive]}>
+                  <Text style={[
+                    styles.filterOptionText,
+                    { color: colors.textSecondary },
+                    filterType === t && { color: colors.primaryLight || colors.primary, fontWeight: '700' },
+                  ]}>
                     {t === '' ? 'All' : t.charAt(0).toUpperCase() + t.slice(1)}
                   </Text>
                 </TouchableOpacity>
@@ -323,7 +333,7 @@ const TransactionListScreen = ({ navigation }) => {
             </View>
 
             {/* Date Filter */}
-            <Text style={[styles.filterSection, { marginTop: 16 }]}>Date Range</Text>
+            <Text style={[styles.filterSection, { color: colors.textSecondary, marginTop: 16 }]}>Date Range</Text>
             <View style={styles.filterOptions}>
               {[
                 { key: '', label: 'All Time' },
@@ -333,10 +343,18 @@ const TransactionListScreen = ({ navigation }) => {
               ].map((preset) => (
                 <TouchableOpacity
                   key={preset.key || 'all-dates'}
-                  style={[styles.filterOption, filterDatePreset === preset.key && styles.filterOptionActive]}
+                  style={[
+                    styles.filterOption,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    filterDatePreset === preset.key && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                  ]}
                   onPress={() => applyDatePreset(preset.key)}
                 >
-                  <Text style={[styles.filterOptionText, filterDatePreset === preset.key && styles.filterOptionTextActive]}>
+                  <Text style={[
+                    styles.filterOptionText,
+                    { color: colors.textSecondary },
+                    filterDatePreset === preset.key && { color: colors.primaryLight || colors.primary, fontWeight: '700' },
+                  ]}>
                     {preset.label}
                   </Text>
                 </TouchableOpacity>
@@ -344,37 +362,53 @@ const TransactionListScreen = ({ navigation }) => {
             </View>
             <View style={styles.dateInputsRow}>
               <TextInput
-                style={styles.dateInput}
+                style={[styles.dateInput, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
                 placeholder="Start (YYYY-MM-DD)"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted || '#888'}
                 value={startDate}
                 onChangeText={(t) => { setFilterDatePreset('custom'); setStartDate(t); }}
               />
               <TextInput
-                style={styles.dateInput}
+                style={[styles.dateInput, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
                 placeholder="End (YYYY-MM-DD)"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted || '#888'}
                 value={endDate}
                 onChangeText={(t) => { setFilterDatePreset('custom'); setEndDate(t); }}
               />
             </View>
 
             {/* Category Filter */}
-            <Text style={[styles.filterSection, { marginTop: 16 }]}>Category</Text>
+            <Text style={[styles.filterSection, { color: colors.textSecondary, marginTop: 16 }]}>Category</Text>
             <View style={styles.filterOptions}>
               <TouchableOpacity
-                style={[styles.filterOption, filterCategory === '' && styles.filterOptionActive]}
+                style={[
+                  styles.filterOption,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  filterCategory === '' && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                ]}
                 onPress={() => setFilterCategory('')}
               >
-                <Text style={[styles.filterOptionText, filterCategory === '' && styles.filterOptionTextActive]}>All</Text>
+                <Text style={[
+                  styles.filterOptionText,
+                  { color: colors.textSecondary },
+                  filterCategory === '' && { color: colors.primaryLight || colors.primary, fontWeight: '700' },
+                ]}>All</Text>
               </TouchableOpacity>
               {ALL_CATEGORIES.map((cat) => (
                 <TouchableOpacity
                   key={cat.label}
-                  style={[styles.filterOption, filterCategory === cat.label && styles.filterOptionActive]}
+                  style={[
+                    styles.filterOption,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    filterCategory === cat.label && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                  ]}
                   onPress={() => setFilterCategory(cat.label)}
                 >
-                  <Text style={[styles.filterOptionText, filterCategory === cat.label && styles.filterOptionTextActive]}>
+                  <Text style={[
+                    styles.filterOptionText,
+                    { color: colors.textSecondary },
+                    filterCategory === cat.label && { color: colors.primaryLight || colors.primary, fontWeight: '700' },
+                  ]}>
                     {cat.label}
                   </Text>
                 </TouchableOpacity>

@@ -6,9 +6,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { transactionService } from '../../services/apiService';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS, FONTS, SIZES, SHADOWS, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../../utils/theme';
 
 const EditTransactionScreen = ({ navigation, route }) => {
+  const { colors, isDark } = useTheme();
   const { transaction } = route.params;
   const [type, setType] = useState(transaction.type);
   const [amount, setAmount] = useState(String(transaction.amount));
@@ -64,9 +66,9 @@ const EditTransactionScreen = ({ navigation, route }) => {
         <View style={{ width: 24 }} />
       </LinearGradient>
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Type Toggle */}
-        <View style={styles.typeToggle}>
+        <View style={[styles.typeToggle, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
           {['expense', 'income'].map((t) => (
             <TouchableOpacity
               key={t}
@@ -81,7 +83,7 @@ const EditTransactionScreen = ({ navigation, route }) => {
                 size={18}
                 color={type === t ? COLORS.white : (t === 'income' ? COLORS.income : COLORS.expense)}
               />
-              <Text style={[styles.typeBtnText, { color: type === t ? COLORS.white : COLORS.text }]}>
+              <Text style={[styles.typeBtnText, { color: type === t ? COLORS.white : colors.text }]}>
                 {t.charAt(0).toUpperCase() + t.slice(1)}
               </Text>
             </TouchableOpacity>
@@ -89,17 +91,17 @@ const EditTransactionScreen = ({ navigation, route }) => {
         </View>
 
         {/* Amount */}
-        <View style={styles.amountCard}>
-          <Text style={styles.amountLabel}>Amount (₹)</Text>
+        <View style={[styles.amountCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+          <Text style={[styles.amountLabel, { color: colors.textSecondary }]}>Amount (₹)</Text>
           <View style={styles.amountRow}>
-            <Text style={styles.currencySymbol}>₹</Text>
+            <Text style={[styles.currencySymbol, { color: colors.primaryLight || colors.primary }]}>₹</Text>
             <TextInput
-              style={[styles.amountInput, errors.amount && { borderBottomColor: COLORS.error }]}
+              style={[styles.amountInput, { color: colors.text }, errors.amount && { borderBottomColor: COLORS.error }]}
               value={amount}
               onChangeText={(t) => { setAmount(t); setErrors((e) => ({ ...e, amount: '' })); }}
               keyboardType="decimal-pad"
               placeholder="0.00"
-              placeholderTextColor={COLORS.grey300}
+              placeholderTextColor={colors.textMuted || '#888'}
             />
           </View>
           {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
@@ -107,9 +109,9 @@ const EditTransactionScreen = ({ navigation, route }) => {
 
         {/* Category */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Category *</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Category *</Text>
           <TouchableOpacity
-            style={[styles.selectBtn, errors.category && styles.inputError]}
+            style={[styles.selectBtn, { backgroundColor: colors.card, borderColor: colors.border }, errors.category && styles.inputError]}
             onPress={() => setShowCategoryModal(true)}
           >
             {category ? (
@@ -117,44 +119,44 @@ const EditTransactionScreen = ({ navigation, route }) => {
                 <MaterialIcons
                   name={categories.find((c) => c.label === category)?.icon || 'label'}
                   size={20}
-                  color={categories.find((c) => c.label === category)?.color || COLORS.primary}
+                  color={categories.find((c) => c.label === category)?.color || (colors.primaryLight || colors.primary)}
                 />
-                <Text style={styles.selectedText}>{category}</Text>
+                <Text style={[styles.selectedText, { color: colors.text }]}>{category}</Text>
               </View>
             ) : (
-              <Text style={styles.placeholder}>Select category</Text>
+              <Text style={[styles.placeholder, { color: colors.textMuted || '#888' }]}>Select category</Text>
             )}
-            <MaterialIcons name="keyboard-arrow-down" size={22} color={COLORS.textLight} />
+            <MaterialIcons name="keyboard-arrow-down" size={22} color={colors.textLight} />
           </TouchableOpacity>
           {errors.category ? <Text style={styles.errorText}>{errors.category}</Text> : null}
         </View>
 
         {/* Description */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Description</Text>
-          <View style={styles.inputWrapper}>
-            <MaterialIcons name="notes" size={20} color={COLORS.textLight} style={styles.icon} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Description</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <MaterialIcons name="notes" size={20} color={colors.textLight} style={styles.icon} />
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { color: colors.text }]}
               value={description}
               onChangeText={setDescription}
               placeholder="Description (optional)"
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
             />
           </View>
         </View>
 
         {/* Date */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Date *</Text>
-          <View style={[styles.inputWrapper, errors.date && styles.inputError]}>
-            <MaterialIcons name="event" size={20} color={COLORS.textLight} style={styles.icon} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Date *</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }, errors.date && styles.inputError]}>
+            <MaterialIcons name="event" size={20} color={colors.textLight} style={styles.icon} />
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { color: colors.text }]}
               value={date}
               onChangeText={(t) => { setDate(t); setErrors((e) => ({ ...e, date: '' })); }}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
               keyboardType="numeric"
             />
           </View>
@@ -163,15 +165,15 @@ const EditTransactionScreen = ({ navigation, route }) => {
 
         {/* Note */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Note (Optional)</Text>
-          <View style={[styles.inputWrapper, { height: 80, alignItems: 'flex-start', paddingTop: 12 }]}>
-            <MaterialIcons name="edit-note" size={20} color={COLORS.textLight} style={[styles.icon, { marginTop: 2 }]} />
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Note (Optional)</Text>
+          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border, height: 80, alignItems: 'flex-start', paddingTop: 12 }]}>
+            <MaterialIcons name="edit-note" size={20} color={colors.textLight} style={[styles.icon, { marginTop: 2 }]} />
             <TextInput
-              style={[styles.textInput, { textAlignVertical: 'top' }]}
+              style={[styles.textInput, { color: colors.text, textAlignVertical: 'top' }]}
               value={note}
               onChangeText={setNote}
               placeholder="Add a note..."
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={colors.textMuted || '#888'}
               multiline
             />
           </View>
@@ -198,23 +200,27 @@ const EditTransactionScreen = ({ navigation, route }) => {
       {/* Category Modal */}
       <Modal visible={showCategoryModal} transparent animationType="slide">
         <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowCategoryModal(false)} />
-        <View style={styles.modal}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Select Category</Text>
+        <View style={[styles.modal, { backgroundColor: colors.card, borderTopColor: colors.border, borderWidth: 1 }]}>
+          <View style={[styles.modalHandle, { backgroundColor: colors.border }]} />
+          <Text style={[styles.modalTitle, { color: colors.text }]}>Select Category</Text>
           <ScrollView>
             {categories.map((cat) => (
               <TouchableOpacity
                 key={cat.label}
-                style={[styles.catOption, category === cat.label && styles.catSelected]}
+                style={[
+                  styles.catOption,
+                  { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                  category === cat.label && { backgroundColor: (colors.primaryLight || colors.primary) + '22', borderColor: colors.primaryLight || colors.primary },
+                ]}
                 onPress={() => { setCategory(cat.label); setShowCategoryModal(false); }}
               >
                 <View style={[styles.catIcon, { backgroundColor: cat.color + '22' }]}>
                   <MaterialIcons name={cat.icon} size={22} color={cat.color} />
                 </View>
-                <Text style={[styles.catLabel, category === cat.label && { color: COLORS.primary, fontWeight: '700' }]}>
+                <Text style={[styles.catLabel, { color: colors.text }, category === cat.label && { color: colors.primaryLight || colors.primary, fontWeight: '700' }]}>
                   {cat.label}
                 </Text>
-                {category === cat.label && <MaterialIcons name="check-circle" size={20} color={COLORS.primary} />}
+                {category === cat.label && <MaterialIcons name="check-circle" size={20} color={colors.primaryLight || colors.primary} />}
               </TouchableOpacity>
             ))}
           </ScrollView>

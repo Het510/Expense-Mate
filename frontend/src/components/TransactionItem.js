@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 import { COLORS, FONTS, SIZES, SHADOWS, CURRENCY, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../utils/theme';
 
 const getCategoryInfo = (category, type) => {
@@ -9,6 +10,7 @@ const getCategoryInfo = (category, type) => {
 };
 
 const TransactionItem = ({ transaction, onPress, onEdit, onDelete, showActions }) => {
+  const { colors, isDark } = useTheme();
   const { type, amount, category, description, date } = transaction;
   const catInfo = getCategoryInfo(category, type);
   const isIncome = type === 'income';
@@ -21,7 +23,7 @@ const TransactionItem = ({ transaction, onPress, onEdit, onDelete, showActions }
 
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}
       onPress={onPress}
       activeOpacity={0.75}
     >
@@ -32,15 +34,17 @@ const TransactionItem = ({ transaction, onPress, onEdit, onDelete, showActions }
 
       {/* Info */}
       <View style={styles.info}>
-        <Text style={styles.category} numberOfLines={1}>{category}</Text>
+        <Text style={[styles.category, { color: colors.text }]} numberOfLines={1}>{category}</Text>
         {description ? (
-          <Text style={styles.description} numberOfLines={1}>{description}</Text>
+          <Text style={[styles.description, { color: colors.textSecondary }]} numberOfLines={1}>{description}</Text>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <Text style={styles.date}>{formattedDate}</Text>
+          <Text style={[styles.date, { color: colors.textLight }]}>{formattedDate}</Text>
           {transaction.paymentMethod ? (
-            <View style={{ backgroundColor: COLORS.surface, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 }}>
-              <Text style={{ fontSize: 9, color: COLORS.primary, fontWeight: '600' }}>{transaction.paymentMethod}</Text>
+            <View style={{ backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 }}>
+              <Text style={{ fontSize: 9, color: isDark ? '#818CF8' : colors.primary, fontWeight: '700' }}>
+                {transaction.paymentMethod}
+              </Text>
             </View>
           ) : null}
         </View>
@@ -53,8 +57,8 @@ const TransactionItem = ({ transaction, onPress, onEdit, onDelete, showActions }
         </Text>
         {showActions && (
           <View style={styles.actions}>
-            <TouchableOpacity onPress={onEdit} style={styles.actionBtn}>
-              <MaterialIcons name="edit" size={16} color={COLORS.primary} />
+            <TouchableOpacity onPress={onEdit} style={[styles.actionBtn, { backgroundColor: colors.surface }]}>
+              <MaterialIcons name="edit" size={16} color={colors.primaryLight || colors.primary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={onDelete} style={[styles.actionBtn, styles.deleteBtn]}>
               <MaterialIcons name="delete" size={16} color={COLORS.expense} />
