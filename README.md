@@ -21,6 +21,17 @@
 
 ---
 
+## 📥 Download & Builds
+
+| Platform | Build Type | Link |
+|---|---|---|
+| **Android** | Installable APK (EAS Build) | [Download Android APK](https://expo.dev/accounts/het510/projects/expensemate/builds/70c61d6b-bc05-4e3f-a9d0-4b4c08df92ac) |
+| **iOS** | Simulator Build (EAS Build) | [View iOS Build](https://expo.dev/accounts/het510/projects/expensemate/builds/4c095ff3-a0e8-46ac-a990-66e0fc4da18d) |
+
+> **Android Installation:** Open the Android APK link above on your Android device (or scan the QR code on the Expo build page) to download and install ExpenseMate directly.
+
+---
+
 ## 🎨 Brand Identity
 
 ExpenseMate combines modern financial management with an intuitive, minimalist design language:
@@ -167,7 +178,6 @@ Expense-Tracker/
 │   ├── eas.json                     # EAS Build APK profile
 │   └── package.json
 │
-├── render.yaml                      # Render Blueprint configuration
 ├── .env.example                     # Environment variables template
 └── README.md
 ```
