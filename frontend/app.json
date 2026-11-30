@@ -33,13 +33,14 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "extra": {
-      "eas": {
-        "projectId": "your-eas-project-id"
-      }
-    },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "74a92b8c-33dc-4de3-bf87-440e6cdcaab2"
+      }
+    },
+    "owner": "het510"
   }
 }
