@@ -13,7 +13,8 @@
       },
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://expensemate-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://expensemate-api.onrender.com",
+        "npm_config_legacy_peer_deps": "true"
       }
     },
     "production": {
@@ -21,7 +22,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://expensemate-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://expensemate-api.onrender.com",
+        "npm_config_legacy_peer_deps": "true"
       }
     }
   },
