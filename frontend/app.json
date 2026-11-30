@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -16,7 +16,15 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.expensemate.app"
+      "bundleIdentifier": "com.expensemate.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "ExpenseMate needs access to your camera to let you take a profile photo.",
+        "NSPhotoLibraryUsageDescription": "ExpenseMate needs access to your photos to let you choose a profile picture.",
+        "NSPhotoLibraryAddUsageDescription": "ExpenseMate needs access to save photos to your library.",
+        "UIStatusBarStyle": "UIStatusBarStyleDefault",
+        "UIViewControllerBasedStatusBarAppearance": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -27,14 +35,24 @@
       "package": "com.expensemate.app",
       "versionCode": 1,
       "permissions": [
-        "INTERNET"
+        "INTERNET",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ExpenseMate needs access to your photos to let you choose a profile picture.",
+          "cameraPermission": "ExpenseMate needs access to your camera to let you take a profile photo."
+        }
+      ]
     ],
     "extra": {
       "eas": {

@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Configure API URL from environment variable (EXPO_PUBLIC_API_URL) for Render production deployment
-// Falls back gracefully to local LAN IP or offline demo mode
-const rawUrl = process.env.EXPO_PUBLIC_API_URL || 'http://10.92.191.192:5000/api';
+// Defaults to the production API service; gracefully falls back to persistent offline storage if unreachable
+const rawUrl = process.env.EXPO_PUBLIC_API_URL || 'https://expensemate-api.onrender.com/api';
 const BASE_URL = rawUrl.endsWith('/api') ? rawUrl : `${rawUrl.replace(/\/+$/, '')}/api`;
 
 const api = axios.create({
