@@ -55,6 +55,7 @@ const getBudgets = async (req, res) => {
         const startDate = new Date(budget.year, budget.month - 1, 1);
         const endDate = new Date(budget.year, budget.month, 0, 23, 59, 59);
 
+        // Overall expenses for month
         const result = await Transaction.aggregate([
           {
             $match: {
@@ -66,16 +67,47 @@ const getBudgets = async (req, res) => {
           { $group: { _id: null, totalSpent: { $sum: '$amount' } } },
         ]);
 
+        // Category-wise expenses for month
+        const categoryExpenses = await Transaction.aggregate([
+          {
+            $match: {
+              user: req.user._id,
+              type: 'expense',
+              date: { $gte: startDate, $lte: endDate },
+            },
+          },
+          { $group: { _id: '$category', spent: { $sum: '$amount' } } },
+        ]);
+
         const totalSpent = result.length > 0 ? result[0].totalSpent : 0;
         const remaining = budget.totalBudget - totalSpent;
         const percentage = budget.totalBudget > 0 ? (totalSpent / budget.totalBudget) * 100 : 0;
+
+        // Process individual category budgets
+        const categoryBudgetsWithSpent = (budget.categoryBudgets || []).map((cb) => {
+          const match = categoryExpenses.find((ce) => ce._id === cb.category);
+          const catSpent = match ? match.spent : 0;
+          const catRemaining = cb.amount - catSpent;
+          const catPct = cb.amount > 0 ? (catSpent / cb.amount) * 100 : 0;
+          return {
+            category: cb.category,
+            amount: cb.amount,
+            spent: catSpent,
+            remaining: catRemaining,
+            percentage: Math.min(catPct, 100),
+            isNearLimit: catPct >= 80 && catPct < 100,
+            isExceeded: catSpent > cb.amount,
+          };
+        });
 
         return {
           ...budget.toObject(),
           totalSpent,
           remaining,
           percentage: Math.min(percentage, 100),
+          isNearLimit: percentage >= 80 && percentage < 100,
           isExceeded: totalSpent > budget.totalBudget,
+          categoryBudgets: categoryBudgetsWithSpent,
         };
       })
     );

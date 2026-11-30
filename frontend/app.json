@@ -11,7 +11,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#1A237E"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.expensemate.app"
@@ -22,7 +24,9 @@
         "backgroundColor": "#1A237E"
       },
       "package": "com.expensemate.app",
-      "permissions": ["INTERNET"]
+      "permissions": [
+        "INTERNET"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,6 +36,9 @@
         "projectId": "your-eas-project-id"
       }
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar"
+    ]
   }
 }

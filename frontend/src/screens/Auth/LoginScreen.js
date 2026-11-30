@@ -7,10 +7,12 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { COLORS, FONTS, SIZES, SHADOWS } from '../../utils/theme';
 
 const LoginScreen = ({ navigation }) => {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -151,6 +153,16 @@ const LoginScreen = ({ navigation }) => {
             </LinearGradient>
           </TouchableOpacity>
 
+          {/* Quick Demo Button */}
+          <TouchableOpacity
+            style={styles.demoBtn}
+            onPress={demoLogin}
+            activeOpacity={0.85}
+          >
+            <MaterialIcons name="rocket-launch" size={20} color={COLORS.primary} style={{ marginRight: 8 }} />
+            <Text style={styles.demoBtnText}>Explore Demo / Guest Mode</Text>
+          </TouchableOpacity>
+
           {/* Register Link */}
           <View style={styles.registerContainer}>
             <Text style={styles.registerText}>Don't have an account? </Text>
@@ -219,6 +231,23 @@ const styles = StyleSheet.create({
     height: 52,
   },
   loginBtnText: { ...FONTS.button, fontSize: 17 },
+  demoBtn: {
+    marginTop: 12,
+    borderRadius: SIZES.borderRadius,
+    height: 50,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.small,
+  },
+  demoBtnText: {
+    color: COLORS.primary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
   registerContainer: { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   registerText: { ...FONTS.body, color: COLORS.textSecondary },
   registerLink: { ...FONTS.body, color: COLORS.primary, fontWeight: '700' },

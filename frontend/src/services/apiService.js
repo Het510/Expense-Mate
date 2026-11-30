@@ -103,4 +103,75 @@ export const dashboardService = {
     const response = await api.get('/dashboard/analytics', { params: { year } });
     return response.data;
   },
+
+  getSmartInsights: async () => {
+    const response = await api.get('/dashboard/insights');
+    return response.data;
+  },
+
+  getMonthlyComparison: async () => {
+    const response = await api.get('/dashboard/comparison');
+    return response.data;
+  },
+};
+
+export const goalService = {
+  create: async (data) => {
+    const response = await api.post('/goals', data);
+    return response.data;
+  },
+  getAll: async () => {
+    const response = await api.get('/goals');
+    return response.data;
+  },
+  update: async (id, data) => {
+    const response = await api.put(`/goals/${id}`, data);
+    return response.data;
+  },
+  contribute: async (id, amount) => {
+    const response = await api.post(`/goals/${id}/contribute`, { amount });
+    return response.data;
+  },
+  delete: async (id) => {
+    const response = await api.delete(`/goals/${id}`);
+    return response.data;
+  },
+};
+
+export const recurringService = {
+  create: async (data) => {
+    const response = await api.post('/recurring', data);
+    return response.data;
+  },
+  getAll: async () => {
+    const response = await api.get('/recurring');
+    return response.data;
+  },
+  update: async (id, data) => {
+    const response = await api.put(`/recurring/${id}`, data);
+    return response.data;
+  },
+  delete: async (id) => {
+    const response = await api.delete(`/recurring/${id}`);
+    return response.data;
+  },
+  process: async () => {
+    const response = await api.post('/recurring/process');
+    return response.data;
+  },
+};
+
+export const reportService = {
+  exportCSV: async (params = {}) => {
+    const response = await api.get('/transactions/export', {
+      params: { ...params, format: 'csv' },
+    });
+    return response.data;
+  },
+  exportReport: async (params = {}) => {
+    const response = await api.get('/transactions/export', {
+      params: { ...params, format: 'json' },
+    });
+    return response.data;
+  },
 };

@@ -188,4 +188,188 @@ const getAnalytics = async (req, res) => {
   }
 };
 
-module.exports = { getSummary, getAnalytics };
+// @route GET /api/dashboard/insights
+const getSmartInsights = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const now = new Date();
+    const currYear = now.getFullYear();
+    const currMonth = now.getMonth();
+
+    const startOfCurrentMonth = new Date(currYear, currMonth, 1);
+    const endOfCurrentMonth = new Date(currYear, currMonth + 1, 0, 23, 59, 59);
+
+    const startOfPrevMonth = new Date(currYear, currMonth - 1, 1);
+    const endOfPrevMonth = new Date(currYear, currMonth, 0, 23, 59, 59);
+
+    // Current month expenses by category
+    const currCategoryData = await Transaction.aggregate([
+      {
+        $match: {
+          user: userId,
+          type: 'expense',
+          date: { $gte: startOfCurrentMonth, $lte: endOfCurrentMonth },
+        },
+      },
+      {
+        $group: {
+          _id: '$category',
+          total: { $sum: '$amount' },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { total: -1 } },
+    ]);
+
+    // Previous month total expenses
+    const prevMonthData = await Transaction.aggregate([
+      {
+        $match: {
+          user: userId,
+          type: 'expense',
+          date: { $gte: startOfPrevMonth, $lte: endOfPrevMonth },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$amount' },
+        },
+      },
+    ]);
+
+    const currentTotalExpense = currCategoryData.reduce((acc, c) => acc + c.total, 0);
+    const prevTotalExpense = prevMonthData.length > 0 ? prevMonthData[0].total : 0;
+
+    let expenseDiffPct = 0;
+    if (prevTotalExpense > 0) {
+      expenseDiffPct = ((currentTotalExpense - prevTotalExpense) / prevTotalExpense) * 100;
+    }
+
+    const categoriesWithPct = currCategoryData.map((c) => ({
+      category: c._id,
+      amount: c.total,
+      count: c.count,
+      percentage: currentTotalExpense > 0 ? ((c.total / currentTotalExpense) * 100).toFixed(1) : 0,
+    }));
+
+    const highestCategory = categoriesWithPct.length > 0 ? categoriesWithPct[0] : null;
+
+    // AI/Pattern-based Smart Suggestions
+    const suggestions = [];
+    if (highestCategory && highestCategory.percentage > 40) {
+      suggestions.push({
+        type: 'warning',
+        title: 'High Spending Alert',
+        message: `Your top expense is ${highestCategory.category}, accounting for ${highestCategory.percentage}% of this month's budget. Consider setting a category limit.`,
+      });
+    }
+
+    if (expenseDiffPct > 20) {
+      suggestions.push({
+        type: 'alert',
+        title: 'Spending Increased',
+        message: `You spent ${expenseDiffPct.toFixed(1)}% more compared to last month. Check recent transactions to stay on track.`,
+      });
+    } else if (expenseDiffPct < -10) {
+      suggestions.push({
+        type: 'success',
+        title: 'Great Savings!',
+        message: `Your spending is down by ${Math.abs(expenseDiffPct).toFixed(1)}% compared to last month. Keep up the disciplined saving!`,
+      });
+    } else {
+      suggestions.push({
+        type: 'info',
+        title: 'Steady Financial Health',
+        message: 'Your month-over-month expenses are consistent. Regularly review recurring bills to maximize savings.',
+      });
+    }
+
+    res.json({
+      success: true,
+      insights: {
+        currentTotalExpense,
+        prevTotalExpense,
+        expenseDiffPct: expenseDiffPct.toFixed(1),
+        highestCategory,
+        categories: categoriesWithPct,
+        suggestions,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to generate smart insights' });
+  }
+};
+
+// @route GET /api/dashboard/comparison
+const getMonthlyComparison = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const now = new Date();
+    const currYear = now.getFullYear();
+    const currMonth = now.getMonth();
+
+    const startOfCurrentMonth = new Date(currYear, currMonth, 1);
+    const endOfCurrentMonth = new Date(currYear, currMonth + 1, 0, 23, 59, 59);
+
+    const startOfPrevMonth = new Date(currYear, currMonth - 1, 1);
+    const endOfPrevMonth = new Date(currYear, currMonth, 0, 23, 59, 59);
+
+    const getMonthTotals = async (startDate, endDate) => {
+      const agg = await Transaction.aggregate([
+        {
+          $match: {
+            user: userId,
+            date: { $gte: startDate, $lte: endDate },
+          },
+        },
+        {
+          $group: {
+            _id: '$type',
+            total: { $sum: '$amount' },
+          },
+        },
+      ]);
+      let income = 0;
+      let expense = 0;
+      agg.forEach((item) => {
+        if (item._id === 'income') income = item.total;
+        if (item._id === 'expense') expense = item.total;
+      });
+      return { income, expense, savings: income - expense };
+    };
+
+    const current = await getMonthTotals(startOfCurrentMonth, endOfCurrentMonth);
+    const previous = await getMonthTotals(startOfPrevMonth, endOfPrevMonth);
+
+    const calcPct = (curr, prev) => {
+      if (prev === 0) return curr > 0 ? 100 : 0;
+      return (((curr - prev) / prev) * 100).toFixed(1);
+    };
+
+    res.json({
+      success: true,
+      comparison: {
+        currentMonth: {
+          month: currMonth + 1,
+          year: currYear,
+          ...current,
+        },
+        previousMonth: {
+          month: currMonth === 0 ? 12 : currMonth,
+          year: currMonth === 0 ? currYear - 1 : currYear,
+          ...previous,
+        },
+        changes: {
+          incomeChangePct: calcPct(current.income, previous.income),
+          expenseChangePct: calcPct(current.expense, previous.expense),
+          savingsChangePct: calcPct(current.savings, previous.savings),
+        },
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to calculate monthly comparison' });
+  }
+};
+
+module.exports = { getSummary, getAnalytics, getSmartInsights, getMonthlyComparison };

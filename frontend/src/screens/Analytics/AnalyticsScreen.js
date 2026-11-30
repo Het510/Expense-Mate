@@ -15,14 +15,22 @@ const CHART_WIDTH = width - 40;
 
 const AnalyticsScreen = () => {
   const [analytics, setAnalytics] = useState(null);
+  const [insights, setInsights] = useState(null);
+  const [comparison, setComparison] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [year, setYear] = useState(new Date().getFullYear());
 
   const fetchAnalytics = async () => {
     try {
-      const data = await dashboardService.getAnalytics(year);
-      setAnalytics(data.analytics);
+      const [analyticsRes, insightsRes, comparisonRes] = await Promise.all([
+        dashboardService.getAnalytics(year),
+        dashboardService.getSmartInsights().catch(() => null),
+        dashboardService.getMonthlyComparison().catch(() => null),
+      ]);
+      setAnalytics(analyticsRes.analytics);
+      if (insightsRes) setInsights(insightsRes.insights);
+      if (comparisonRes) setComparison(comparisonRes.comparison);
     } catch (err) {
       console.log('Analytics error:', err);
     } finally {
@@ -125,6 +133,78 @@ const AnalyticsScreen = () => {
       </LinearGradient>
 
       <View style={styles.content}>
+        {/* Smart Spending Insights (Premium Feature) */}
+        {insights && (
+          <View style={styles.insightsCard}>
+            <View style={styles.insightsHeader}>
+              <MaterialIcons name="auto-awesome" size={20} color="#FFB300" />
+              <Text style={styles.insightsTitle}>Smart Spending Insights</Text>
+            </View>
+
+            {insights.highestCategory && (
+              <View style={styles.insightRow}>
+                <Text style={styles.insightLabel}>Top Spending Category:</Text>
+                <Text style={styles.insightHighlight}>
+                  {insights.highestCategory.category} ({insights.highestCategory.percentage}%)
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.insightRow}>
+              <Text style={styles.insightLabel}>Month vs Previous Month:</Text>
+              <Text
+                style={[
+                  styles.insightHighlight,
+                  { color: parseFloat(insights.expenseDiffPct) > 0 ? COLORS.expense : COLORS.income },
+                ]}
+              >
+                {parseFloat(insights.expenseDiffPct) > 0 ? '+' : ''}{insights.expenseDiffPct}%
+              </Text>
+            </View>
+
+            {insights.suggestions && insights.suggestions.map((s, idx) => (
+              <View key={idx} style={styles.suggestionBox}>
+                <MaterialIcons name="lightbulb" size={16} color={COLORS.primary} style={{ marginTop: 2 }} />
+                <View style={{ flex: 1, marginLeft: 8 }}>
+                  <Text style={styles.suggestionTitle}>{s.title}</Text>
+                  <Text style={styles.suggestionMsg}>{s.message}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Month vs Month Comparison Card */}
+        {comparison && (
+          <View style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Month-over-Month Comparison</Text>
+            <View style={styles.monthCompareRow}>
+              <View style={styles.monthCol}>
+                <Text style={styles.monthColHeader}>Prev Month</Text>
+                <Text style={styles.monthColValue}>
+                  {formatAmount(comparison.previousMonth?.expense)}
+                </Text>
+                <Text style={styles.monthColSub}>Expenses</Text>
+              </View>
+
+              <View style={styles.vsBadge}>
+                <Text style={styles.vsBadgeText}>
+                  {parseFloat(comparison.changes?.expenseChangePct) > 0 ? '▲' : '▼'}{' '}
+                  {Math.abs(parseFloat(comparison.changes?.expenseChangePct))}%
+                </Text>
+              </View>
+
+              <View style={styles.monthCol}>
+                <Text style={styles.monthColHeader}>This Month</Text>
+                <Text style={[styles.monthColValue, { color: COLORS.expense }]}>
+                  {formatAmount(comparison.currentMonth?.expense)}
+                </Text>
+                <Text style={styles.monthColSub}>Expenses</Text>
+              </View>
+            </View>
+          </View>
+        )}
+
         {/* Summary Cards */}
         <View style={styles.summaryRow}>
           <SummaryCard label="Income" value={analytics?.totalIncome} color={COLORS.income} icon="trending-up" />
@@ -287,6 +367,37 @@ const styles = StyleSheet.create({
   yearSelector: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   yearText: { color: COLORS.white, fontWeight: '700', fontSize: 16 },
   content: { padding: SIZES.padding },
+  insightsCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1.5,
+    borderColor: '#FFE082',
+    ...SHADOWS.small,
+  },
+  insightsHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+  insightsTitle: { ...FONTS.h4, fontSize: 16, color: '#D87A00' },
+  insightRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  insightLabel: { ...FONTS.bodySmall, color: COLORS.textSecondary },
+  insightHighlight: { ...FONTS.bodySmall, fontWeight: '700', color: COLORS.text },
+  suggestionBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFF8E1',
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 8,
+  },
+  suggestionTitle: { fontSize: 12, fontWeight: '700', color: '#B78103' },
+  suggestionMsg: { fontSize: 11, color: '#5D4037', marginTop: 2 },
+  monthCompareRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  monthCol: { flex: 1, alignItems: 'center' },
+  monthColHeader: { ...FONTS.caption, color: COLORS.textSecondary },
+  monthColValue: { fontSize: 16, fontWeight: '700', marginTop: 4 },
+  monthColSub: { fontSize: 11, color: COLORS.textLight, marginTop: 2 },
+  vsBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: COLORS.surface },
+  vsBadgeText: { fontSize: 11, fontWeight: '700', color: COLORS.primary },
   summaryRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   summaryCard: {
     flex: 1,

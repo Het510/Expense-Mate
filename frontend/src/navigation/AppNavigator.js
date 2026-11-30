@@ -20,6 +20,8 @@ import EditTransactionScreen from '../screens/Transactions/EditTransactionScreen
 import AnalyticsScreen from '../screens/Analytics/AnalyticsScreen';
 import BudgetScreen from '../screens/Budget/BudgetScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
+import SavingsGoalsScreen from '../screens/Budget/SavingsGoalsScreen';
+import RecurringTransactionsScreen from '../screens/Transactions/RecurringTransactionsScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -77,12 +79,12 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Login">
         {!isAuthenticated ? (
           <>
-            <Stack.Screen name="Splash" component={SplashScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
+            <Stack.Screen name="Splash" component={SplashScreen} />
           </>
         ) : (
           <>
@@ -97,6 +99,8 @@ const AppNavigator = () => {
               component={EditTransactionScreen}
               options={{ presentation: 'modal' }}
             />
+            <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+            <Stack.Screen name="RecurringTransactions" component={RecurringTransactionsScreen} />
           </>
         )}
       </Stack.Navigator>

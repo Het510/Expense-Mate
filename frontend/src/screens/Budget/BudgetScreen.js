@@ -185,14 +185,47 @@ const BudgetScreen = () => {
           </View>
           <View style={styles.progressLabels}>
             <Text style={[styles.progressPct, { color: statusColor }]}>{Math.round(percentage)}% used</Text>
-            {isExceeded && (
+            {isExceeded ? (
               <View style={styles.warningBadge}>
                 <MaterialIcons name="warning" size={12} color={COLORS.white} />
                 <Text style={styles.warningText}>Exceeded!</Text>
               </View>
-            )}
+            ) : percentage >= 80 ? (
+              <View style={[styles.warningBadge, { backgroundColor: COLORS.warning }]}>
+                <MaterialIcons name="warning" size={12} color={COLORS.white} />
+                <Text style={styles.warningText}>80% Limit Warning</Text>
+              </View>
+            ) : null}
           </View>
         </View>
+
+        {/* Category-Level Budgets */}
+        {budget.categoryBudgets && budget.categoryBudgets.length > 0 && (
+          <View style={{ marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', marginBottom: 8, color: COLORS.text }}>
+              Category Budgets
+            </Text>
+            {budget.categoryBudgets.map((cb, i) => (
+              <View key={i} style={{ marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: COLORS.text }}>{cb.category}</Text>
+                  <Text style={{ fontSize: 12, color: cb.isExceeded ? COLORS.expense : COLORS.textSecondary }}>
+                    {CURRENCY}{cb.spent || 0} / {CURRENCY}{cb.amount}
+                  </Text>
+                </View>
+                <View style={{ height: 6, backgroundColor: COLORS.grey200, borderRadius: 3, overflow: 'hidden' }}>
+                  <View
+                    style={{
+                      height: '100%',
+                      width: `${Math.min(cb.percentage || 0, 100)}%`,
+                      backgroundColor: cb.isExceeded ? COLORS.expense : (cb.percentage >= 80 ? COLORS.warning : COLORS.income),
+                    }}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     );
   };

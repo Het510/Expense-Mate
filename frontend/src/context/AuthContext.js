@@ -30,6 +30,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const demoLogin = async () => {
+    const demoUser = {
+      _id: 'demo_user_123',
+      name: 'Het Rathod',
+      email: 'het@expensemate.app',
+      currency: '₹',
+      createdAt: new Date().toISOString(),
+    };
+    const demoToken = 'demo_jwt_token_expensemate';
+    await AsyncStorage.setItem('@expensemate_token', demoToken);
+    await AsyncStorage.setItem('@expensemate_user', JSON.stringify(demoUser));
+    setUser(demoUser);
+    setToken(demoToken);
+    setIsAuthenticated(true);
+  };
+
   const login = async (email, password) => {
     const data = await authService.login({ email, password });
     setUser(data.user);
@@ -66,6 +82,7 @@ export const AuthProvider = ({ children }) => {
         isLoading,
         isAuthenticated,
         login,
+        demoLogin,
         register,
         logout,
         updateUser,

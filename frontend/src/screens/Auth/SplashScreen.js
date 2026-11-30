@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, StyleSheet, Animated, Image, Dimensions,
+  View, Text, StyleSheet, Animated, Image, Dimensions, TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, FONTS } from '../../utils/theme';
@@ -23,43 +23,49 @@ const SplashScreen = ({ navigation }) => {
 
     const timer = setTimeout(() => {
       navigation.replace('Login');
-    }, 2500);
+    }, 1200);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <LinearGradient
-      colors={[COLORS.primary, COLORS.primaryLight, COLORS.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.container}
+    <TouchableOpacity
+      activeOpacity={1}
+      onPress={() => navigation.replace('Login')}
+      style={{ flex: 1 }}
     >
-      <Animated.View
-        style={[
-          styles.logoContainer,
-          { opacity: fadeAnim, transform: [{ scale: scaleAnim }] },
-        ]}
+      <LinearGradient
+        colors={[COLORS.primary, COLORS.primaryLight, COLORS.secondary]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.container}
       >
-        <View style={styles.iconWrapper}>
-          <Text style={styles.iconText}>₹</Text>
-        </View>
-        <Animated.Text
-          style={[styles.appName, { transform: [{ translateY: slideAnim }], opacity: fadeAnim }]}
+        <Animated.View
+          style={[
+            styles.logoContainer,
+            { opacity: fadeAnim, transform: [{ scale: scaleAnim }] },
+          ]}
         >
-          ExpenseMate
-        </Animated.Text>
-        <Animated.Text
-          style={[styles.tagline, { opacity: fadeAnim }]}
-        >
-          Your Personal Finance Companion
-        </Animated.Text>
-      </Animated.View>
+          <View style={styles.iconWrapper}>
+            <Text style={styles.iconText}>₹</Text>
+          </View>
+          <Animated.Text
+            style={[styles.appName, { transform: [{ translateY: slideAnim }], opacity: fadeAnim }]}
+          >
+            ExpenseMate
+          </Animated.Text>
+          <Animated.Text
+            style={[styles.tagline, { opacity: fadeAnim }]}
+          >
+            Your Personal Finance Companion
+          </Animated.Text>
+        </Animated.View>
 
-      <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
-        <Text style={styles.footerText}>Manage. Track. Save.</Text>
-      </Animated.View>
-    </LinearGradient>
+        <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
+          <Text style={styles.footerText}>Manage. Track. Save.</Text>
+        </Animated.View>
+      </LinearGradient>
+    </TouchableOpacity>
   );
 };
 

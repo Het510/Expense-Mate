@@ -161,10 +161,66 @@ const deleteTransaction = async (req, res) => {
   }
 };
 
+// @route GET /api/transactions/export
+// Generates CSV or structured HTML/PDF data
+const exportTransactions = async (req, res) => {
+  try {
+    const { format = 'csv', startDate, endDate } = req.query;
+    const filter = { user: req.user._id };
+
+    if (startDate || endDate) {
+      filter.date = {};
+      if (startDate) filter.date.$gte = new Date(startDate);
+      if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        filter.date.$lte = end;
+      }
+    }
+
+    const transactions = await Transaction.find(filter).sort('-date');
+
+    if (format === 'csv') {
+      const header = 'Date,Type,Category,Amount,Description,Notes\n';
+      const rows = transactions
+        .map((t) => {
+          const d = new Date(t.date).toISOString().split('T')[0];
+          const desc = `"${(t.description || '').replace(/"/g, '""')}"`;
+          const note = `"${(t.note || '').replace(/"/g, '""')}"`;
+          return `${d},${t.type},${t.category},${t.amount},${desc},${note}`;
+        })
+        .join('\n');
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="expensemate_transactions.csv"');
+      return res.send(header + rows);
+    }
+
+    // JSON/HTML summary for PDF conversion
+    const totalIncome = transactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const totalExpense = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+    res.json({
+      success: true,
+      report: {
+        generatedAt: new Date().toISOString(),
+        totalTransactions: transactions.length,
+        totalIncome,
+        totalExpense,
+        netSavings: totalIncome - totalExpense,
+        transactions,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to export transactions' });
+  }
+};
+
 module.exports = {
   createTransaction: [transactionValidation, validate, createTransaction],
   getTransactions,
   getTransaction,
   updateTransaction: [transactionValidation, validate, updateTransaction],
   deleteTransaction,
+  exportTransactions,
 };

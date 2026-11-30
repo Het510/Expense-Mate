@@ -1,10 +1,9 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// IMPORTANT: Replace with your deployed Render backend URL in production
-// For local development, use your machine's IP (not localhost)
-const BASE_URL = 'https://expensemate-api.onrender.com/api';
-// const BASE_URL = 'http://192.168.1.X:5000/api'; // local dev fallback
+// Default to local machine LAN IP for seamless local testing from Expo Go
+// Replace with your Render URL when deployed: https://expensemate-api.onrender.com/api
+const BASE_URL = 'http://192.168.1.67:5000/api';
 
 const api = axios.create({
   baseURL: BASE_URL,

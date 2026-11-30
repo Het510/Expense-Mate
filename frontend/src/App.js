@@ -3,6 +3,7 @@ import { Provider as PaperProvider, DefaultTheme } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import AppNavigator from './navigation/AppNavigator';
 import { COLORS } from './utils/theme';
 
@@ -23,12 +24,14 @@ const theme = {
 const App = () => {
   return (
     <SafeAreaProvider>
-      <PaperProvider theme={theme}>
-        <AuthProvider>
-          <StatusBar style="light" backgroundColor={COLORS.primary} />
-          <AppNavigator />
-        </AuthProvider>
-      </PaperProvider>
+      <ThemeProvider>
+        <PaperProvider theme={theme}>
+          <AuthProvider>
+            <StatusBar style="light" backgroundColor={COLORS.primary} />
+            <AppNavigator />
+          </AuthProvider>
+        </PaperProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 };
