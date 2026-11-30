@@ -92,7 +92,7 @@ export const SHADOWS = {
 };
 
 export const INCOME_CATEGORIES = [
-  { label: 'Salary', icon: 'briefcase', color: '#1565C0' },
+  { label: 'Salary', icon: 'work', color: '#1565C0' },
   { label: 'Business', icon: 'storefront', color: '#6A1B9A' },
   { label: 'Freelance', icon: 'laptop', color: '#00695C' },
   { label: 'Investment', icon: 'trending-up', color: '#E65100' },
