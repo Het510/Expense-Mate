@@ -14,10 +14,13 @@ const AddTransactionScreen = ({ navigation }) => {
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+
+  const paymentMethods = ['UPI', 'Credit Card', 'Debit Card', 'Cash', 'Net Banking'];
 
   const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
@@ -41,6 +44,7 @@ const AddTransactionScreen = ({ navigation }) => {
         category,
         description: description.trim(),
         date: new Date(date).toISOString(),
+        paymentMethod,
         note: note.trim(),
       });
       Alert.alert('Success! 🎉', 'Transaction added successfully!', [
@@ -177,6 +181,40 @@ const AddTransactionScreen = ({ navigation }) => {
           </View>
           {errors.date ? <Text style={styles.errorText}>{errors.date}</Text> : null}
           <Text style={styles.helperText}>Format: YYYY-MM-DD (e.g., {new Date().toISOString().split('T')[0]})</Text>
+        </View>
+
+        {/* Payment Method */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>Payment Method</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+            {paymentMethods.map((method) => {
+              const isSelected = paymentMethod === method;
+              return (
+                <TouchableOpacity
+                  key={method}
+                  style={[
+                    styles.methodChip,
+                    isSelected && styles.methodChipSelected,
+                  ]}
+                  onPress={() => setPaymentMethod(method)}
+                  activeOpacity={0.8}
+                >
+                  <MaterialIcons
+                    name={
+                      method === 'UPI' ? 'qr-code-2' :
+                      method === 'Credit Card' || method === 'Debit Card' ? 'credit-card' :
+                      method === 'Cash' ? 'payments' : 'account-balance'
+                    }
+                    size={16}
+                    color={isSelected ? COLORS.white : COLORS.textSecondary}
+                  />
+                  <Text style={[styles.methodChipText, isSelected && styles.methodChipTextSelected]}>
+                    {method}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
         {/* Note */}
@@ -359,6 +397,29 @@ const styles = StyleSheet.create({
   categoryOptionSelected: { backgroundColor: COLORS.primary + '12', borderWidth: 1.5, borderColor: COLORS.primary + '44' },
   catIcon: { width: 42, height: 42, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
   catLabel: { flex: 1, ...FONTS.body, fontWeight: '500' },
+  methodChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  methodChipSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  methodChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  methodChipTextSelected: {
+    color: COLORS.white,
+  },
 });
 
 export default AddTransactionScreen;

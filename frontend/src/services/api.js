@@ -1,13 +1,14 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Default to local machine LAN IP for seamless local testing from Expo Go
-// Replace with your Render URL when deployed: https://expensemate-api.onrender.com/api
-const BASE_URL = 'http://192.168.1.67:5000/api';
+// Configure API URL from environment variable (EXPO_PUBLIC_API_URL) for Render production deployment
+// Falls back gracefully to local LAN IP or offline demo mode
+const rawUrl = process.env.EXPO_PUBLIC_API_URL || 'http://10.92.191.192:5000/api';
+const BASE_URL = rawUrl.endsWith('/api') ? rawUrl : `${rawUrl.replace(/\/+$/, '')}/api`;
 
 const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 15000,
+  timeout: 2500,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

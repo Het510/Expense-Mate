@@ -32,6 +32,7 @@ const DashboardScreen = ({ navigation }) => {
   const [monthlyExpenseData, setMonthlyExpenseData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showBalance, setShowBalance] = useState(true);
   const [error, setError] = useState(null);
 
   const now = new Date();
@@ -125,9 +126,14 @@ const DashboardScreen = ({ navigation }) => {
 
         {/* Balance Card */}
         <View style={styles.balanceCard}>
-          <Text style={styles.balanceLabel}>Total Balance</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={styles.balanceLabel}>Total Balance</Text>
+            <TouchableOpacity onPress={() => setShowBalance(!showBalance)} style={{ marginLeft: 8, padding: 2 }}>
+              <MaterialIcons name={showBalance ? "visibility" : "visibility-off"} size={18} color="rgba(255,255,255,0.85)" />
+            </TouchableOpacity>
+          </View>
           <Text style={[styles.balanceAmount, { color: isPositive ? COLORS.incomeLight : COLORS.expenseLight }]}>
-            {isPositive ? '+' : '-'}{formatAmount(balance)}
+            {showBalance ? `${isPositive ? '+' : '-'}${formatAmount(balance)}` : '₹ ••••••••'}
           </Text>
           <Text style={styles.balanceSubtitle}>All time • {currentMonthName} {now.getFullYear()}</Text>
         </View>

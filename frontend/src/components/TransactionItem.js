@@ -36,7 +36,14 @@ const TransactionItem = ({ transaction, onPress, onEdit, onDelete, showActions }
         {description ? (
           <Text style={styles.description} numberOfLines={1}>{description}</Text>
         ) : null}
-        <Text style={styles.date}>{formattedDate}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+          <Text style={styles.date}>{formattedDate}</Text>
+          {transaction.paymentMethod ? (
+            <View style={{ backgroundColor: COLORS.surface, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 }}>
+              <Text style={{ fontSize: 9, color: COLORS.primary, fontWeight: '600' }}>{transaction.paymentMethod}</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       {/* Amount & Actions */}

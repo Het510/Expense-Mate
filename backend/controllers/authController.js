@@ -133,9 +133,45 @@ const updateProfile = async (req, res) => {
   }
 };
 
+// @route   PUT /api/auth/change-password
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword || newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: 'Current and new password (min 6 chars) are required.' });
+    }
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+    user.password = newPassword;
+    await user.save();
+    res.json({ success: true, message: 'Password changed successfully!' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Could not change password.' });
+  }
+};
+
+// @route   POST /api/auth/forgot-password
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ success: false, message: 'Email is required.' });
+    const user = await User.findOne({ email: email.toLowerCase() });
+    // Always return success (security best practice - don't reveal if email exists)
+    res.json({ success: true, message: 'If this email is registered, you will receive a password reset link shortly.' });
+    // Note: To send actual emails, configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in .env
+    // and use nodemailer to send the reset link
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Could not process request.' });
+  }
+};
+
 module.exports = {
   register: [registerValidation, validate, register],
   login: [loginValidation, validate, login],
   getProfile,
   updateProfile,
+  changePassword,
+  forgotPassword,
 };

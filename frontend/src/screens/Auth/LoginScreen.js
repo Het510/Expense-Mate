@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  KeyboardAvoidingView, Platform, Animated, Alert,
+  KeyboardAvoidingView, Platform, Animated, Alert, Image,
   TextInput as RNTextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -60,15 +60,20 @@ const LoginScreen = ({ navigation }) => {
       style={styles.container}
     >
       <LinearGradient
-        colors={[COLORS.primary, COLORS.primaryLight]}
+        colors={['#172554', '#1E3A8A', '#0F172A']}
         style={styles.header}
       >
         <View style={styles.headerContent}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoText}>₹</Text>
+          <Image
+            source={require('../../../assets/icon.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+            <Text style={styles.appName}>Expense</Text>
+            <Text style={[styles.appName, { color: '#10B981' }]}>Mate</Text>
           </View>
-          <Text style={styles.appName}>ExpenseMate</Text>
-          <Text style={styles.subtitle}>Track your finances with ease</Text>
+          <Text style={styles.subtitle}>Track Smart. Save More.</Text>
         </View>
       </LinearGradient>
 
@@ -170,6 +175,14 @@ const LoginScreen = ({ navigation }) => {
               <Text style={styles.registerLink}>Create Account</Text>
             </TouchableOpacity>
           </View>
+
+          {/* Forgot Password Link */}
+          <TouchableOpacity
+            style={styles.forgotContainer}
+            onPress={() => navigation.navigate('ForgotPassword')}
+          >
+            <Text style={styles.forgotText}>Forgot your password?</Text>
+          </TouchableOpacity>
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -186,6 +199,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 32,
   },
   headerContent: { alignItems: 'center' },
+  logoImage: {
+    width: 72,
+    height: 72,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: 'rgba(59, 130, 246, 0.4)',
+  },
   logoCircle: {
     width: 72,
     height: 72,
@@ -251,6 +271,8 @@ const styles = StyleSheet.create({
   registerContainer: { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   registerText: { ...FONTS.body, color: COLORS.textSecondary },
   registerLink: { ...FONTS.body, color: COLORS.primary, fontWeight: '700' },
+  forgotContainer: { alignItems: 'center', marginTop: 12, paddingVertical: 4 },
+  forgotText: { color: COLORS.textSecondary, fontSize: 14, textDecorationLine: 'underline' },
 });
 
 export default LoginScreen;

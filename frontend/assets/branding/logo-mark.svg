@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Wallet Outer Gradient -->
+    <linearGradient id="walletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#263B9B"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+
+    <!-- Emerald Growth Arrow Gradient -->
+    <linearGradient id="growthGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="60%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+
+    <!-- Card Gradient -->
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+
+    <!-- Soft Glow Filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Drop Shadow -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#090D16" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Container / Background Circle (Optional, for mark) -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)"/>
+
+  <!-- Top Credit Card Peeking Out -->
+  <rect x="136" y="112" width="240" height="130" rx="20" fill="url(#cardGrad)" opacity="0.85" transform="rotate(-6 256 177)"/>
+  <rect x="146" y="126" width="220" height="16" rx="8" fill="#60A5FA" opacity="0.6" transform="rotate(-6 256 177)"/>
+
+  <!-- Main Wallet Body -->
+  <g filter="url(#shadow)">
+    <!-- Main Wallet Pocket -->
+    <path d="M104 176 C104 154, 122 136, 144 136 L368 136 C390 136, 408 154, 408 176 L408 360 C408 382, 390 400, 368 400 L144 400 C122 400, 104 382, 104 360 Z" fill="url(#walletGrad)" stroke="#3B82F6" stroke-width="4" stroke-opacity="0.3"/>
+
+    <!-- Wallet Fold Accent Line -->
+    <path d="M104 220 L408 220" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+
+    <!-- Wallet Flap / Clasp on Right -->
+    <path d="M336 244 L396 244 C411 244, 424 256, 424 272 L424 296 C424 312, 411 324, 396 324 L336 324 C328 324, 320 316, 320 308 L320 260 C320 252, 328 244, 336 244 Z" fill="#1E293B" stroke="#334155" stroke-width="3"/>
+    
+    <!-- Gold / Mint Security Clasp Dot -->
+    <circle cx="390" cy="284" r="12" fill="#10B981" filter="url(#glow)"/>
+    <circle cx="390" cy="284" r="6" fill="#ECFDF5"/>
+
+    <!-- Financial Growth Arrow (Integrated Chart surging upwards) -->
+    <!-- Chart Bars in Background of Wallet -->
+    <rect x="148" y="316" width="22" height="48" rx="6" fill="#3B82F6" opacity="0.35"/>
+    <rect x="186" y="286" width="22" height="78" rx="6" fill="#3B82F6" opacity="0.45"/>
+    <rect x="224" y="256" width="22" height="108" rx="6" fill="#10B981" opacity="0.55"/>
+
+    <!-- Rising Growth Dynamic Trendline & Arrow -->
+    <path d="M 148 330 Q 210 310, 240 260 T 326 182" fill="none" stroke="url(#growthGrad)" stroke-width="14" stroke-linecap="round" filter="url(#glow)"/>
+    
+    <!-- Growth Arrowhead -->
+    <polygon points="344,170 310,166 324,198" fill="#34D399" filter="url(#glow)"/>
+
+    <!-- Sparkle / Star of Growth -->
+    <circle cx="334" cy="178" r="4" fill="#FFFFFF"/>
+  </g>
+</svg>

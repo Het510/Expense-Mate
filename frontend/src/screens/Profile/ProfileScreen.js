@@ -219,6 +219,34 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </View>
 
+        {/* Security Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Security</Text>
+          <View style={styles.card}>
+            <MenuButton
+              icon="lock"
+              label="Change Password"
+              description="Update your account password"
+              color="#6A1B9A"
+              onPress={() => navigation.navigate('ChangePassword')}
+            />
+          </View>
+        </View>
+
+        {/* Financial Health */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Financial Health</Text>
+          <View style={styles.card}>
+            <MenuButton
+              icon="favorite"
+              label="Financial Health Score"
+              description="See your overall financial wellness score"
+              color={COLORS.income}
+              onPress={() => navigation.navigate('FinancialHealth')}
+            />
+          </View>
+        </View>
+
         {/* Data & Reports Export */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Reports & Export</Text>

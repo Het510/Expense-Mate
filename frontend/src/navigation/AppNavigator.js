@@ -11,6 +11,9 @@ import { COLORS } from '../utils/theme';
 import SplashScreen from '../screens/Auth/SplashScreen';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
+import ForgotPasswordScreen from '../screens/Auth/ForgotPasswordScreen';
+import ChangePasswordScreen from '../screens/Auth/ChangePasswordScreen';
+import FinancialHealthScreen from '../screens/Analytics/FinancialHealthScreen';
 
 // Main Screens
 import DashboardScreen from '../screens/Dashboard/DashboardScreen';
@@ -85,6 +88,7 @@ const AppNavigator = () => {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
             <Stack.Screen name="Splash" component={SplashScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
           </>
         ) : (
           <>
@@ -101,6 +105,8 @@ const AppNavigator = () => {
             />
             <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
             <Stack.Screen name="RecurringTransactions" component={RecurringTransactionsScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="FinancialHealth" component={FinancialHealthScreen} />
           </>
         )}
       </Stack.Navigator>

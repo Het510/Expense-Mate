@@ -26,6 +26,7 @@ const TransactionListScreen = ({ navigation }) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [sortBy, setSortBy] = useState('newest');
   const [deleting, setDeleting] = useState(null);
 
   const applyDatePreset = (preset) => {
@@ -59,6 +60,7 @@ const TransactionListScreen = ({ navigation }) => {
       if (search.trim()) params.search = search.trim();
       if (startDate.trim()) params.startDate = startDate.trim();
       if (endDate.trim()) params.endDate = endDate.trim();
+      if (sortBy) params.sortBy = sortBy;
       const data = await transactionService.getAll(params);
       setTransactions(data.transactions || []);
     } catch (err) {
@@ -72,7 +74,7 @@ const TransactionListScreen = ({ navigation }) => {
   useFocusEffect(
     useCallback(() => {
       fetchTransactions();
-    }, [filterType, filterCategory, search, startDate, endDate])
+    }, [filterType, filterCategory, search, startDate, endDate, sortBy])
   );
 
   const handleDelete = (id) => {
@@ -214,6 +216,39 @@ const TransactionListScreen = ({ navigation }) => {
           ) : null}
         </View>
       )}
+
+      {/* Sort Bar */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: SIZES.padding, paddingVertical: 6, gap: 8 }}>
+        <MaterialIcons name="sort" size={18} color={COLORS.textSecondary} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          {[
+            { id: 'newest', label: 'Newest' },
+            { id: 'oldest', label: 'Oldest' },
+            { id: 'highest', label: 'Highest ₹' },
+            { id: 'lowest', label: 'Lowest ₹' },
+          ].map((item) => {
+            const isSelected = sortBy === item.id;
+            return (
+              <TouchableOpacity
+                key={item.id}
+                onPress={() => setSortBy(item.id)}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: 14,
+                  backgroundColor: isSelected ? COLORS.primary : COLORS.white,
+                  borderWidth: 1,
+                  borderColor: isSelected ? COLORS.primary : COLORS.border,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: '600', color: isSelected ? COLORS.white : COLORS.textSecondary }}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Transaction List */}
       {loading ? (

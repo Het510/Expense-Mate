@@ -3,27 +3,25 @@ import {
   View, Text, StyleSheet, Animated, Image, Dimensions, TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS } from '../../utils/theme';
-import { useAuth } from '../../context/AuthContext';
+import { COLORS } from '../../utils/theme';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const SplashScreen = ({ navigation }) => {
-  const { isAuthenticated } = useAuth();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.5)).current;
-  const slideAnim = useRef(new Animated.Value(50)).current;
+  const scaleAnim = useRef(new Animated.Value(0.85)).current;
+  const slideAnim = useRef(new Animated.Value(25)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, tension: 60, friction: 8, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.spring(scaleAnim, { toValue: 1, tension: 70, friction: 9, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 700, useNativeDriver: true }),
     ]).start();
 
     const timer = setTimeout(() => {
       navigation.replace('Login');
-    }, 1200);
+    }, 1800);
 
     return () => clearTimeout(timer);
   }, []);
@@ -35,7 +33,7 @@ const SplashScreen = ({ navigation }) => {
       style={{ flex: 1 }}
     >
       <LinearGradient
-        colors={[COLORS.primary, COLORS.primaryLight, COLORS.secondary]}
+        colors={['#172554', '#1E3A8A', '#0F172A']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.container}
@@ -46,23 +44,33 @@ const SplashScreen = ({ navigation }) => {
             { opacity: fadeAnim, transform: [{ scale: scaleAnim }] },
           ]}
         >
-          <View style={styles.iconWrapper}>
-            <Text style={styles.iconText}>₹</Text>
+          {/* Official ExpenseMate Logo Mark */}
+          <View style={styles.imageWrapper}>
+            <Image
+              source={require('../../../assets/icon.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
-          <Animated.Text
-            style={[styles.appName, { transform: [{ translateY: slideAnim }], opacity: fadeAnim }]}
-          >
-            ExpenseMate
-          </Animated.Text>
-          <Animated.Text
-            style={[styles.tagline, { opacity: fadeAnim }]}
-          >
-            Your Personal Finance Companion
-          </Animated.Text>
+
+          {/* Typography */}
+          <Animated.View style={{ transform: [{ translateY: slideAnim }], opacity: fadeAnim, alignItems: 'center' }}>
+            <View style={styles.brandTitleRow}>
+              <Text style={styles.appName}>Expense</Text>
+              <Text style={[styles.appName, styles.appMate]}>Mate</Text>
+            </View>
+            <Text style={styles.tagline}>
+              Track Smart. Save More.
+            </Text>
+          </Animated.View>
         </Animated.View>
 
+        {/* Footer */}
         <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
-          <Text style={styles.footerText}>Manage. Track. Save.</Text>
+          <View style={styles.secureBadge}>
+            <Text style={styles.secureBadgeText}>FINANCIAL INTELLIGENCE</Text>
+          </View>
+          <Text style={styles.footerText}>Enterprise-Grade Personal Finance</Text>
         </Animated.View>
       </LinearGradient>
     </TouchableOpacity>
@@ -77,46 +85,73 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 60,
+    marginBottom: 40,
   },
-  iconWrapper: {
-    width: 100,
-    height: 100,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  imageWrapper: {
+    width: 130,
+    height: 130,
+    borderRadius: 36,
+    overflow: 'hidden',
     marginBottom: 24,
+    shadowColor: '#10B981',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+    elevation: 10,
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.4)',
+    borderColor: 'rgba(59, 130, 246, 0.4)',
   },
-  iconText: {
-    fontSize: 50,
-    fontWeight: '800',
-    color: COLORS.white,
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
-  appName: {
-    fontSize: 36,
-    fontWeight: '800',
-    color: COLORS.white,
-    letterSpacing: 1,
+  brandTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 8,
   },
+  appName: {
+    fontSize: 40,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+  },
+  appMate: {
+    color: '#10B981',
+  },
   tagline: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.8)',
-    fontWeight: '400',
-    letterSpacing: 0.5,
+    fontSize: 16,
+    color: '#94A3B8',
+    fontWeight: '600',
+    letterSpacing: 2.2,
+    textTransform: 'uppercase',
   },
   footer: {
     position: 'absolute',
     bottom: 50,
+    alignItems: 'center',
+  },
+  secureBadge: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+  },
+  secureBadgeText: {
+    color: '#10B981',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
   },
   footerText: {
-    color: 'rgba(255,255,255,0.7)',
-    fontSize: 13,
+    color: 'rgba(255,255,255,0.45)',
+    fontSize: 12,
     fontWeight: '500',
-    letterSpacing: 2,
+    letterSpacing: 0.8,
   },
 });
 

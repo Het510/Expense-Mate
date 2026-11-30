@@ -1,529 +1,284 @@
 <div align="center">
 
 # 💰 ExpenseMate
-### Personal Expense Tracker – Full Stack Mobile Application
+### Personal Expense Tracker & Fintech Management System
+**"Track Smart. Save More."**
 
-[![React Native](https://img.shields.io/badge/React_Native-Expo-blue?logo=react)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React_Native-Expo_SDK_58-blue?logo=react)](https://expo.dev)
 [![Node.js](https://img.shields.io/badge/Backend-Node.js_Express-green?logo=node.js)](https://nodejs.org)
 [![MongoDB](https://img.shields.io/badge/Database-MongoDB_Atlas-brightgreen?logo=mongodb)](https://mongodb.com)
-[![JWT](https://img.shields.io/badge/Auth-JWT-orange?logo=jsonwebtokens)](https://jwt.io)
+[![JWT](https://img.shields.io/badge/Auth-JWT_Bcrypt-orange?logo=jsonwebtokens)](https://jwt.io)
+[![EAS Build](https://img.shields.io/badge/Build-Android_APK_(EAS)-success?logo=android)](https://expo.dev/eas)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> A complete, production-ready personal finance tracker built for Android with React Native and a Node.js + MongoDB backend.
+<br/>
+
+<img src="frontend/assets/branding/logo.png" alt="ExpenseMate Logo" width="500" />
+
+> A complete, enterprise-grade fintech personal expense tracker built with React Native Expo (SDK 58) and a secure Node.js, Express, and MongoDB Atlas backend.
 
 </div>
 
 ---
 
-## 📱 Screenshots
+## 🎨 Brand Identity
 
-> _Screenshots section – add your screenshots here after running the app_
+ExpenseMate combines modern financial management with an intuitive, minimalist design language:
 
-| Splash | Login | Register | Dashboard |
-|--------|-------|----------|-----------|
-| ![Splash](screenshots/splash.png) | ![Login](screenshots/login.png) | ![Register](screenshots/register.png) | ![Dashboard](screenshots/dashboard.png) |
+| Asset | File Path | Dimensions | Description |
+|---|---|---|---|
+| **Master Logo** | `frontend/assets/branding/logo.png` | 900x240 | Horizontal lockup with logo mark, wordmark, and tagline |
+| **Vector Logo** | `frontend/assets/branding/logo.svg` | Vector | Scalable vector logo for web and marketing |
+| **Vector Mark** | `frontend/assets/branding/logo-mark.svg` | Vector | Modern wallet silhouette combined with an upward financial growth curve |
+| **Official App Icon** | `frontend/assets/icon.png` | 1024x1024 | Master application icon for iOS and Android |
+| **Adaptive Foreground** | `frontend/assets/adaptive-icon.png` | 1024x1024 | Android adaptive icon with centered safe-zone graphic & transparency |
+| **Adaptive Background** | `frontend/assets/branding/adaptive-icon-background.png` | 1024x1024 | Midnight Navy & Deep Indigo gradient background |
+| **Launch Splash Screen** | `frontend/assets/splash.png` | 1284x2778 | High-resolution launch screen with centered logo & brand tagline |
+| **Favicon** | `frontend/assets/favicon.png` | 64x64 | Web, preview, and notification favicon |
 
-| Transactions | Add Transaction | Analytics | Budget |
-|------------|----------------|-----------|--------|
-| ![Transactions](screenshots/transactions.png) | ![Add](screenshots/add.png) | ![Analytics](screenshots/analytics.png) | ![Budget](screenshots/budget.png) |
-
----
-
-## ✨ Features
-
-### 🔐 Authentication
-- Secure user registration and login
-- JWT-based authentication (30-day tokens)
-- bcrypt password hashing (12 salt rounds)
-- Persistent login with AsyncStorage
-- Secure logout
-
-### 🏠 Dashboard
-- Real-time balance, income & expense totals
-- Monthly summary with savings calculation
-- Budget progress widget with overspend warning
-- Recent transactions list
-- Pull-to-refresh
-
-### 💸 Transactions
-- Add income & expense transactions
-- 14 categories (5 income + 9 expense)
-- Amount, description, date, and notes
-- Edit and delete any transaction
-- Full-text search across description, category, note
-- Filter by type, category with filter chips
-- Real-time summary (totals + count)
-
-### 📊 Analytics
-- Monthly income & expense bar charts
-- Category-wise pie chart (top 8 categories)
-- Year-over-year navigation
-- Income vs Expense comparison with percentage bars
-- Net savings display
-
-### 💼 Budget Management
-- Create monthly budgets per month/year
-- Live spent vs budget tracking
-- Progress bar with colour-coded status
-- Overspend warning badge
-- Edit and delete budgets
-
-### 👤 Profile
-- User account information
-- Member since date
-- Logout with confirmation
-- App version info
+### Brand Color Palette
+- **Midnight Navy (`#172554`)**: Primary background and header tones representing stability and security.
+- **Deep Indigo (`#263B9B` / `#1E3A8A`)**: Accent surface gradients and interactive elements.
+- **Emerald Green (`#16A36A` / `#10B981`)**: Financial growth, income, wealth accumulation, and positive balances.
+- **Coral Red (`#EF4444` / `#C62828`)**: Expenses, critical budget overruns, and alert badges.
+- **Pure White (`#FFFFFF`)**: High-contrast typography and elevated card surfaces.
 
 ---
 
-## 🛠️ Technology Stack
+## ✨ Features & Architecture
 
-### Frontend
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| React Native | 0.73.2 | Mobile framework |
-| Expo | ~50.0.0 | Build & development toolchain |
-| React Navigation | ^6.x | Navigation (Stack + Tabs) |
-| React Native Paper | ^5.x | UI component library |
-| React Native Chart Kit | ^6.x | Charts & graphs |
-| Axios | ^1.6 | HTTP client |
-| AsyncStorage | 1.21.0 | Persistent token storage |
-| Expo Linear Gradient | ~12.7 | Gradient backgrounds |
-| @expo/vector-icons | ^14.0 | Icons (Material Icons) |
+### 1. 🔐 Enterprise Authentication
+- **Secure Registration & Login**: Full validation, email uniqueness checks, and bcrypt password hashing.
+- **JWT Authentication**: Token-based authentication with auto-refresh and AsyncStorage token persistence.
+- **Password Security**: Dedicated **Change Password** and **Forgot Password** flows.
+- **Demo / Guest Mode**: Instant preview mode allowing full exploration of all features offline or without a local backend.
 
-### Backend
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| Node.js | ≥18.0 | JavaScript runtime |
-| Express.js | ^4.18 | REST API framework |
-| MongoDB Atlas | Cloud | Cloud NoSQL database |
-| Mongoose | ^8.0 | MongoDB ODM |
-| JWT (jsonwebtoken) | ^9.0 | Authentication tokens |
-| bcryptjs | ^2.4 | Password hashing |
-| express-validator | ^7.0 | Input validation |
-| cors | ^2.8 | Cross-origin requests |
-| morgan | ^1.10 | HTTP request logging |
+### 2. 🏠 Smart Dashboard
+- **Personalized Greeting**: Dynamic morning/afternoon/evening greetings.
+- **Balance Visibility Toggle**: Tap the 👁️ eye icon on the Total Balance card to hide or reveal financial balances.
+- **Income, Expense & Savings Summary**: Real-time monthly calculations derived from transaction data.
+- **Monthly Spending Chart**: Interactive chart depicting spending patterns.
+- **Recent Transactions & Budget Quick View**: Instant overview of your latest financial activity.
+
+### 3. 💸 Transaction Management
+- **Full CRUD Support**: Add, view, edit, and delete transactions in real time.
+- **Payment Method Tagging**: Track payment channels: `UPI`, `Credit Card`, `Debit Card`, `Cash`, and `Net Banking`.
+- **Flexible Sorting**: Sort transactions by **Newest**, **Oldest**, **Highest Amount (₹)**, or **Lowest Amount (₹)**.
+- **Search & Filtering**: Filter by Type (Income/Expense), Category, and Date Presets (Today, Last 7 Days, This Month).
+
+### 4. 💼 Smart Budget Warning System
+- **Category-Wise Budgets**: Set monthly spending targets for individual categories (Food, Shopping, Bills, etc.).
+- **Visual Progress Bars**: Color-coded progress indicators.
+- **80% Warning Badge**: Alerts users when spending reaches 80% of a category budget.
+- **Exceeded Alert (>100%)**: Clear visual warning when budgets are exceeded.
+
+### 5. 📈 Financial Analytics & Smart Insights
+- **Monthly Income & Expense Comparison**: 12-month bar charts comparing cash flow.
+- **Category Breakdown Pie Chart**: Proportional donut/pie distribution of monthly expenses.
+- **Month-over-Month Comparison**: Calculates percentage increases/decreases in income, expenses, and net savings.
+- **Smart Spending Insights**: Automated detection of highest spending categories and savings opportunities.
+
+### 6. 🎯 Savings Goals
+- Create target-oriented goals (Emergency Fund, New Phone, Vacation, Laptop).
+- Set target dates and target amounts.
+- Track current savings progress with real-time percentage indicators.
+- Quick **"Contribute"** modal to deposit funds toward any goal.
+
+### 7. 🔄 Recurring Transactions
+- Manage automated recurring schedules (Salary, Rent, Subscriptions, Utilities).
+- Daily, weekly, and monthly frequencies.
+- Pause or resume recurring items with a single switch.
+- Duplicate prevention mechanism to prevent repeated charges.
+
+### 8. 🩺 Financial Health Score
+- Proprietary 0–100 wellness indicator derived from savings rate, budget discipline, and spending consistency.
+- Factor breakdown and actionable financial tips.
+- Clear disclaimer indicating app-generated metrics.
+
+### 9. 📄 Reports & Export
+- **CSV Spreadsheet Export**: Export transaction records as formatted CSV spreadsheets.
+- **Financial Summary Report**: Export structured JSON financial performance summaries.
+
+### 10. 🌓 Dark Mode & Appearance
+- Switch seamlessly between **Light Mode**, **Dark Mode**, and **System Default**.
+- Persists theme preferences across application restarts.
 
 ---
 
 ## 📁 Project Structure
 
 ```
-ExpenseMate/
-├── backend/                          # Node.js Express API
+Expense-Tracker/
+├── backend/
 │   ├── config/
-│   │   └── db.js                     # MongoDB connection
+│   │   └── db.js                    # MongoDB Atlas connection
 │   ├── controllers/
-│   │   ├── authController.js         # Register, login, profile
-│   │   ├── transactionController.js  # CRUD transactions
-│   │   ├── budgetController.js       # CRUD budgets
-│   │   └── dashboardController.js    # Summary & analytics
+│   │   ├── authController.js        # Auth, profile, password management
+│   │   ├── budgetController.js      # Budgets CRUD & spending calculations
+│   │   ├── dashboardController.js   # Analytics, insights, comparisons
+│   │   ├── goalController.js        # Savings goals & contributions
+│   │   ├── recurringController.js   # Recurring transaction processor
+│   │   └── transactionController.js # Transaction CRUD & CSV export
 │   ├── middleware/
-│   │   ├── auth.js                   # JWT protect middleware
-│   │   └── validate.js               # Validation error handler
+│   │   ├── auth.js                  # JWT protection middleware
+│   │   └── validate.js              # Express-validator error handler
 │   ├── models/
-│   │   ├── User.js                   # User schema
-│   │   ├── Transaction.js            # Transaction schema
-│   │   └── Budget.js                 # Budget schema
-│   ├── routes/
-│   │   ├── auth.js
-│   │   ├── transactions.js
-│   │   ├── budgets.js
-│   │   └── dashboard.js
-│   ├── server.js                     # Express entry point
-│   ├── package.json
-│   └── .env.example
+│   │   ├── Budget.js                # Budget schema
+│   │   ├── Goal.js                  # Savings goal schema
+│   │   ├── RecurringTransaction.js  # Recurring schedule schema
+│   │   ├── Transaction.js           # Transaction schema
+│   │   └── User.js                  # User schema with bcrypt
+│   ├── routes/                      # Express route definitions
+│   ├── server.js                    # Main server entrypoint
+│   └── package.json
 │
-├── mobile/                           # React Native Expo App
+├── frontend/
+│   ├── assets/
+│   │   ├── branding/                # Generated brand identity assets
+│   │   │   ├── logo.svg
+│   │   │   ├── logo-mark.svg
+│   │   │   ├── logo.png
+│   │   │   └── adaptive-icon-background.png
+│   │   ├── icon.png                 # App icon (1024x1024)
+│   │   ├── adaptive-icon.png        # Android adaptive foreground (1024x1024)
+│   │   ├── splash.png               # Splash screen (1284x2778)
+│   │   └── favicon.png              # Favicon (64x64)
 │   ├── src/
-│   │   ├── screens/
-│   │   │   ├── Auth/
-│   │   │   │   ├── SplashScreen.js
-│   │   │   │   ├── LoginScreen.js
-│   │   │   │   └── RegisterScreen.js
-│   │   │   ├── Dashboard/
-│   │   │   │   └── DashboardScreen.js
-│   │   │   ├── Transactions/
-│   │   │   │   ├── TransactionListScreen.js
-│   │   │   │   ├── AddTransactionScreen.js
-│   │   │   │   └── EditTransactionScreen.js
-│   │   │   ├── Analytics/
-│   │   │   │   └── AnalyticsScreen.js
-│   │   │   ├── Budget/
-│   │   │   │   └── BudgetScreen.js
-│   │   │   └── Profile/
-│   │   │       └── ProfileScreen.js
-│   │   ├── components/
-│   │   │   └── TransactionItem.js
-│   │   ├── navigation/
-│   │   │   └── AppNavigator.js
-│   │   ├── services/
-│   │   │   ├── api.js                # Axios instance + interceptors
-│   │   │   └── apiService.js         # API service functions
+│   │   ├── components/              # Reusable UI components
 │   │   ├── context/
-│   │   │   └── AuthContext.js        # Global auth state
-│   │   ├── utils/
-│   │   │   └── theme.js              # Colors, fonts, sizes
-│   │   └── App.js
-│   ├── assets/                       # App icons & splash
-│   ├── app.json                      # Expo config
-│   ├── eas.json                      # EAS Build config (APK)
-│   ├── package.json
-│   └── babel.config.js
+│   │   │   ├── AuthContext.js       # Auth state & demo mode
+│   │   │   └── ThemeContext.js      # Light / Dark mode provider
+│   │   ├── navigation/
+│   │   │   └── AppNavigator.js      # Navigation stacks & tabs
+│   │   ├── screens/
+│   │   │   ├── Analytics/           # Analytics & Financial Health screens
+│   │   │   ├── Auth/                # Splash, Login, Register, Forgot/Change Password
+│   │   │   ├── Budget/              # Budget Manager & Savings Goals
+│   │   │   ├── Dashboard/           # Home dashboard & balance card
+│   │   │   ├── Profile/             # Profile, settings, theme, export
+│   │   │   └── Transactions/        # Transaction list, Add, Edit, Recurring
+│   │   ├── services/
+│   │   │   ├── api.js               # Axios instance with ENV configuration
+│   │   │   ├── apiService.js        # API service layer with graceful offline fallback
+│   │   │   └── mockData.js          # Persistent mock data store
+│   │   └── utils/
+│   │       └── theme.js             # Colors, typography, spacing tokens
+│   ├── app.json                     # Expo configuration
+│   ├── eas.json                     # EAS Build APK profile
+│   └── package.json
 │
-├── render.yaml                       # Render deployment config
-├── .gitignore
-├── .env.example
+├── render.yaml                      # Render Blueprint configuration
+├── .env.example                     # Environment variables template
 └── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Local Development Setup
 
-### Prerequisites
-- Node.js ≥ 18.0
-- npm or yarn
-- Expo CLI: `npm install -g expo-cli`
-- MongoDB Atlas account
-- Git
-
----
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/Het510/Expense-Mate.git
-cd Expense-Mate
-```
-
----
+### 1. Prerequisites
+- **Node.js**: v18.0.0 or later
+- **npm** or **pnpm**
+- **Expo Go App**: Installed on your physical Android/iOS phone (SDK 58 compatible)
 
 ### 2. Backend Setup
-
 ```bash
+# Navigate to backend directory
 cd backend
+
+# Install dependencies
 npm install
-```
 
-Create your `.env` file:
-```bash
+# Create .env from template
 cp .env.example .env
-```
 
-Fill in your `.env`:
-```env
-NODE_ENV=development
-PORT=5000
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/expensemate?retryWrites=true&w=majority
-JWT_SECRET=your_super_secret_jwt_key_at_least_32_characters
-JWT_EXPIRE=30d
-```
-
-Start the backend:
-```bash
-# Development (with auto-reload)
+# Edit .env with your MongoDB Atlas URI and JWT Secret
+# Then start the development server
 npm run dev
-
-# Production
-npm start
 ```
-
-The API will be available at `http://localhost:5000`
-
-**Test it:**
-```bash
-curl http://localhost:5000/
-# → {"success":true,"message":"ExpenseMate API is running!","version":"1.0.0"}
-```
-
----
 
 ### 3. Frontend Setup
-
 ```bash
-cd mobile
+# Navigate to frontend directory
+cd frontend
+
+# Install dependencies
 npm install
-```
 
-Update the API URL in `src/services/api.js`:
-```js
-// For LOCAL development (replace with your machine's IP)
-const BASE_URL = 'http://192.168.1.X:5000/api';
-
-// For PRODUCTION (after deploying to Render)
-const BASE_URL = 'https://your-app-name.onrender.com/api';
-```
-
-> ⚠️ **Important:** Use your actual local network IP address (not `localhost`) when testing on a physical device or emulator. Find it with `ipconfig` (Windows) or `ifconfig` (Mac/Linux).
-
-Start the Expo development server:
-```bash
+# Start the Expo development server
 npx expo start
 ```
-
-Then:
-- Press `a` to open in Android emulator
-- Scan the QR code with the **Expo Go** app on your physical Android device
+- Open **Expo Go** on your device and scan the displayed QR code.
+- Ensure your mobile device and PC are connected to the same Wi-Fi network.
 
 ---
 
-## 🌐 API Reference
+## 🌐 Production Backend Deployment (Render + MongoDB Atlas)
 
-### Base URL
-- **Local:** `http://localhost:5000/api`
-- **Production:** `https://expensemate-api.onrender.com/api`
-
-### Authentication
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/auth/register` | Register new user |
-| `POST` | `/auth/login` | Login user |
-| `GET` | `/auth/profile` | Get user profile (🔒) |
-| `PUT` | `/auth/profile` | Update profile (🔒) |
-
-**Register:**
-```json
-POST /api/auth/register
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-**Login:**
-```json
-POST /api/auth/login
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-### Transactions (🔒 All Protected)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/transactions` | Create transaction |
-| `GET` | `/transactions` | Get all transactions |
-| `GET` | `/transactions/:id` | Get single transaction |
-| `PUT` | `/transactions/:id` | Update transaction |
-| `DELETE` | `/transactions/:id` | Delete transaction |
-
-**Query Params for GET /transactions:**
-- `type` – `income` or `expense`
-- `category` – filter by category
-- `search` – text search
-- `startDate` / `endDate` – date range
-- `page` / `limit` – pagination
-
-### Budgets (🔒 All Protected)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/budgets` | Create budget |
-| `GET` | `/budgets` | Get all budgets |
-| `PUT` | `/budgets/:id` | Update budget |
-| `DELETE` | `/budgets/:id` | Delete budget |
-
-### Dashboard (🔒 All Protected)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/dashboard/summary` | Home dashboard data |
-| `GET` | `/dashboard/analytics?year=2024` | Analytics data |
-
----
-
-## 🏗️ Backend Deployment (Render)
-
-1. **Push your code to GitHub** (without `.env`)
-
-2. **Sign up at [render.com](https://render.com)**
-
-3. **Create New Web Service:**
-   - Connect your GitHub repo
-   - Build Command: `cd backend && npm install`
-   - Start Command: `cd backend && npm start`
-   - Runtime: Node
-
-4. **Set Environment Variables in Render Dashboard:**
+### Step 1: Set Up MongoDB Atlas
+1. Sign in to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. Create a new cluster (Shared / Free tier M0).
+3. Under **Database Access**, create a user with read/write permissions.
+4. Under **Network Access**, add IP `0.0.0.0/0` (Allow access from anywhere).
+5. Click **Connect** -> **Drivers** -> Copy the connection string:
    ```
-   NODE_ENV=production
-   MONGODB_URI=mongodb+srv://...
-   JWT_SECRET=your_production_secret
-   JWT_EXPIRE=30d
-   PORT=10000
+   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/expensemate?retryWrites=true&w=majority
    ```
 
-5. **Deploy** – Render will give you a URL like `https://expensemate-api.onrender.com`
-
-6. **Update `mobile/src/services/api.js`** with your Render URL
+### Step 2: Deploy to Render
+1. Push your repository to **GitHub**.
+2. Sign in to [Render](https://render.com).
+3. Click **New +** -> **Web Service** -> Connect your GitHub repository.
+4. Configure the service:
+   - **Name**: `expensemate-api`
+   - **Root Directory**: `backend`
+   - **Environment**: `Node`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+5. Add the following **Environment Variables**:
+   | Key | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `PORT` | `10000` |
+   | `MONGODB_URI` | `mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/expensemate?retryWrites=true&w=majority` |
+   | `JWT_SECRET` | *(Generate a secure 32+ character random string)* |
+   | `JWT_EXPIRE` | `30d` |
+   | `FRONTEND_URL` | `*` |
+6. Click **Create Web Service**. Once deployed, Render will provide your public URL (e.g., `https://expensemate-api.onrender.com`).
 
 ---
 
-## 📦 Generate Android APK
+## 📱 Building the Android APK (Expo EAS Build)
 
-### Setup EAS Build
+ExpenseMate is pre-configured with `eas.json` to generate an installable Android APK.
 
+### Step 1: Install EAS CLI
 ```bash
-cd mobile
-
-# Install EAS CLI
 npm install -g eas-cli
+```
 
-# Login to Expo
+### Step 2: Log in to Expo
+```bash
 eas login
+```
 
-# Configure EAS project
+### Step 3: Configure Project (if needed)
+```bash
+cd frontend
 eas build:configure
 ```
 
-Update `app.json` with your EAS project ID after running `eas build:configure`.
-
-### Build APK (Preview Profile)
-
+### Step 4: Build the Android APK
 ```bash
+cd frontend
 eas build --platform android --profile preview
 ```
-
-This generates an installable `.apk` file (not `.aab`).
-
-You will receive a download link on the [Expo Build Dashboard](https://expo.dev/builds).
-
-> 💡 **Note:** The `preview` profile in `eas.json` is configured with `"buildType": "apk"` to generate an installable APK instead of an App Bundle.
-
----
-
-## 🧮 Business Logic
-
-| Formula | Description |
-|---------|-------------|
-| `Balance = Total Income - Total Expenses` | All-time net balance |
-| `Monthly Savings = Monthly Income - Monthly Expenses` | Current month savings |
-| `Remaining Budget = Monthly Budget - Monthly Expenses` | Budget left |
-| `Budget % = (Spent / Budget) × 100` | Usage percentage |
-
-All calculations use **live MongoDB data** — no hardcoded values.
-
----
-
-## 🔒 Security Features
-
-- ✅ Passwords hashed with bcrypt (12 salt rounds)
-- ✅ JWT tokens with configurable expiry (default 30 days)
-- ✅ All transaction/budget APIs are user-scoped (users can only access their own data)
-- ✅ Input validation on all endpoints with `express-validator`
-- ✅ CORS configured to allow mobile app requests
-- ✅ `.env` files excluded from Git via `.gitignore`
-- ✅ No sensitive data in code
-
----
-
-## 💰 Income & Expense Categories
-
-| Income | Expense |
-|--------|---------|
-| Salary | Food |
-| Business | Shopping |
-| Freelance | Transport |
-| Investment | Education |
-| Other Income | Entertainment |
-| | Health |
-| | Bills |
-| | Rent |
-| | Other |
-
----
-
-## 🗄️ Database Models
-
-### User
-```
-name, email, password (hashed), currency, isActive, createdAt, updatedAt
-```
-
-### Transaction
-```
-user, type (income/expense), amount, category, description, date, note, createdAt
-```
-
-### Budget
-```
-user, month, year, totalBudget, categoryBudgets[], notes, createdAt
-```
-
----
-
-## 🧪 Testing the Application
-
-After setup, test these flows:
-
-1. **Register** a new account → verify token is stored
-2. **Login** with the same account
-3. **Add transactions** (income + expense) in various categories
-4. **Check dashboard** – verify balance, income/expense totals update
-5. **Edit a transaction** – verify changes reflect immediately
-6. **Delete a transaction** – verify it's removed
-7. **Search** transactions by description
-8. **Filter** by type and category
-9. **View Analytics** – verify charts show real data
-10. **Create a budget** – verify progress bar updates as you add expenses
-11. **View Profile** – check user info
-12. **Logout** – verify redirect to login screen
-
----
-
-## 📋 Available Scripts
-
-### Backend
-```bash
-npm run dev    # Development with nodemon (auto-reload)
-npm start      # Production start
-npm test       # Run tests
-```
-
-### Frontend
-```bash
-npx expo start              # Start Expo dev server
-npx expo start --android    # Open Android emulator directly
-npx expo start --ios        # Open iOS simulator (macOS only)
-eas build --platform android --profile preview  # Build APK
-```
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- When prompted to generate an Android Keystore, choose **Yes** (EAS will automatically manage the signing credentials).
+- EAS Build will compile the project in the cloud using the official app icon, splash screen, and production environment variables.
+- Once complete, EAS will output a direct **APK download link** and QR code to install directly on any Android device!
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License – see the [LICENSE](LICENSE) file for details.
-
----
-
-## 👨‍💻 Author
-
-**ExpenseMate** – College Assignment Project
-
-- GitHub: [@Het510](https://github.com/Het510)
-- Repository: [https://github.com/Het510/Expense-Mate](https://github.com/Het510/Expense-Mate)
-
----
-
-<div align="center">
-
-**Built with ❤️ using React Native, Node.js & MongoDB**
-
-⭐ Star this repo if it helped you!
-
-</div>
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
